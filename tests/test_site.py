@@ -1,0 +1,103 @@
+"""Checks on the generated site. Standard library only; run from the repo root:
+
+    python3 -m unittest discover -s tests -v
+"""
+
+from __future__ import annotations
+
+import dataclasses
+import re
+import sys
+import unittest
+from html.parser import HTMLParser
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "src"))
+
+import build  # noqa: E402  (needs the sys.path entry above)
+from content import CONTENT, LANGUAGE_ORDER, LANGUAGE_PATHS  # noqa: E402
+
+
+class _PageParser(HTMLParser):
+    """Collects the elements the tests care about."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.images: list[dict[str, str | None]] = []
+        self.ids: list[str] = []
+        self.hrefs: list[str] = []
+        self.srcsets: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        attributes = dict(attrs)
+        if tag == "img":
+            self.images.append(attributes)
+        if "id" in attributes and attributes["id"]:
+            self.ids.append(attributes["id"])
+        if tag == "a" and attributes.get("href"):
+            self.hrefs.append(attributes["href"])
+        if "srcset" in attributes and attributes["srcset"]:
+            self.srcsets.append(attributes["srcset"])
+
+
+def parse(lang: str) -> _PageParser:
+    parser = _PageParser()
+    parser.feed(build.output_path(lang).read_text(encoding="utf-8"))
+    return parser
+
+
+class ContentTests(unittest.TestCase):
+    def test_every_language_is_fully_translated(self) -> None:
+        """No empty strings in any language (dataclass fields are all required)."""
+        for lang, content in CONTENT.items():
+            for field in dataclasses.fields(content):
+                value = getattr(content, field.name)
+                self.assertTrue(value, f"{lang}.{field.name} is empty")
+
+    def test_language_switcher_covers_all_languages(self) -> None:
+        self.assertEqual(set(LANGUAGE_ORDER), set(CONTENT))
+        self.assertEqual(set(LANGUAGE_PATHS), set(CONTENT))
+
+
+class GeneratedPageTests(unittest.TestCase):
+    def test_committed_pages_are_up_to_date(self) -> None:
+        self.assertEqual(build.check(), 0)
+
+    def test_every_image_has_alt_and_dimensions(self) -> None:
+        for lang in CONTENT:
+            for image in parse(lang).images:
+                with self.subTest(lang=lang, src=image.get("src")):
+                    self.assertTrue(image.get("alt"), "missing alt text")
+                    self.assertTrue(image.get("width") and image.get("height"))
+
+    def test_referenced_images_exist(self) -> None:
+        for lang in CONTENT:
+            page_dir = build.output_path(lang).parent
+            for srcset in parse(lang).srcsets:
+                for candidate in srcset.split(","):
+                    relative = candidate.strip().split(" ")[0]
+                    with self.subTest(lang=lang, file=relative):
+                        self.assertTrue((page_dir / relative).is_file())
+
+    def test_in_page_links_point_to_existing_ids(self) -> None:
+        for lang in CONTENT:
+            page = parse(lang)
+            for href in (h for h in page.hrefs if h.startswith("#")):
+                with self.subTest(lang=lang, href=href):
+                    self.assertIn(href[1:], page.ids)
+
+    def test_html_lang_and_canonical(self) -> None:
+        for lang in CONTENT:
+            html = build.output_path(lang).read_text(encoding="utf-8")
+            self.assertIn(f'<html lang="{lang}">', html)
+            self.assertRegex(html, r'<link rel="canonical" href="https://[^"]+">')
+
+    def test_no_unescaped_placeholders_left(self) -> None:
+        for lang in CONTENT:
+            html = build.output_path(lang).read_text(encoding="utf-8")
+            self.assertIsNone(re.search(r"\{[a-z_]+\}", html), f"template placeholder in {lang}")
+
+
+if __name__ == "__main__":
+    unittest.main()
