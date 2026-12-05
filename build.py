@@ -23,7 +23,7 @@ T={
  h_fut="Fuera del código",fut="Juego al fútbol en el CD Cuenca Mestallistes 1925. Entre 2018 y 2021 entrené fútbol base en Moixent: me gusta enseñar el juego a los críos y que cada uno mejore a su ritmo. El siguiente paso es sacarme el título UEFA C.",
  h_gato="Y en casa",gato="Maulet manda.",galt="Maulet, mi gato, entre las plantas de la terraza",
  calt="Jugando con el CD Cuenca Mestallistes 1925",ccap="Foto: Arastell Fotografía",
- fcap="Club Esport Moixent",falt="Equipo del Club Esport Moixent posando en el campo antes de un partido",
+ fcap="Moixent CF",falt="Equipo del Moixent CF posando en el campo antes de un partido",
  edu="Grado en Ingeniería Informática, UPV · mención en Ingeniería del Software (2014 – 2020)."),
 "ca":dict(lang="ca",name="Carles Pérez Revert",title="Carles Pérez Revert · Desenvolupador de programari",
  desc="Desenvolupador de programari a València. Angular, Node i automatització. Entrenador de futbol base.",
@@ -45,7 +45,7 @@ T={
  h_fut="Fora del codi",fut="Jugue a futbol al CD Cuenca Mestallistes 1925. Entre 2018 i 2021 vaig entrenar futbol base a Moixent: m'agrada ensenyar el joc als xiquets i que cadascun millore al seu ritme. El següent pas és traure'm el títol UEFA C.",
  h_gato="I a casa",gato="Maulet mana.",galt="Maulet, el meu gat, entre les plantes de la terrassa",
  calt="Jugant amb el CD Cuenca Mestallistes 1925",ccap="Foto: Arastell Fotografía",
- fcap="Club Esport Moixent",falt="Equip del Club Esport Moixent posant al camp abans d'un partit",
+ fcap="Moixent CF",falt="Equip del Moixent CF posant al camp abans d'un partit",
  edu="Grau en Enginyeria Informàtica, UPV · menció en Enginyeria del Programari (2014 – 2020)."),
 "en":dict(lang="en",name="Carles Pérez Revert",title="Carles Pérez Revert · Software developer",
  desc="Software developer in Valencia, Spain. Angular, Node and automation. Youth football coach.",
@@ -67,7 +67,7 @@ T={
  h_fut="Beyond code",fut="I play football for CD Cuenca Mestallistes 1925. From 2018 to 2021 I coached youth football in Moixent: I enjoy teaching the game to kids and helping each one improve at their own pace. Next step: earning my UEFA C licence.",
  h_gato="And at home",gato="Maulet is in charge.",galt="Maulet, my cat, among the plants on the terrace",
  calt="Playing for CD Cuenca Mestallistes 1925",ccap="Photo: Arastell Fotografía",
- fcap="Club Esport Moixent",falt="Club Esport Moixent squad posing on the pitch before a match",
+ fcap="Moixent CF",falt="Moixent CF squad posing on the pitch before a match",
  edu="BSc Computer Science, UPV · Software Engineering specialisation (2014 – 2020)."),
 }
 
