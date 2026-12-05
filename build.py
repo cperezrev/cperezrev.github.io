@@ -81,7 +81,7 @@ def pic(name,widths,sizes,w,h,alt,cls="",eager=False):
     load='fetchpriority="high" decoding="async"' if eager else 'loading="lazy" decoding="async"'
     return (f'<picture><source type="image/webp" srcset="{ss("webp")}" sizes="{sizes}">'
             f'<img{cls} src="{{root}}assets/{name}-{mid}.jpg" srcset="{ss("jpg")}" sizes="{sizes}" width="{w}" height="{h}" alt="{alt}" {load}></picture>')
-SZ="(max-width: 34rem) calc(100vw - 3rem), (max-width: 46rem) calc((100vw - 3.75rem) / 2), 338px"
+SZ="(max-width: 43.99rem) calc(100vw - 3rem), (max-width: 46rem) calc((100vw - 3.75rem) / 2), 338px"
 PATH={"es":"","ca":"ca/","en":"en/"}
 def page(k):
     t=T[k];root="" if k=="es" else "../"
