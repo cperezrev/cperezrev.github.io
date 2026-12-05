@@ -1,0 +1,259 @@
+#!/usr/bin/env python3
+"""Render the static site (one HTML page per language) from ``content.py``.
+
+Usage:
+    python3 src/build.py           # write index.html, ca/index.html, en/index.html
+    python3 src/build.py --check   # exit 1 if the committed pages are out of date
+"""
+
+from __future__ import annotations
+
+import argparse
+import sys
+from html import escape
+from pathlib import Path
+
+from content import (
+    CONTENT,
+    COPYRIGHT_YEAR,
+    DEFAULT_LANGUAGE,
+    EMAIL,
+    GITHUB_URL,
+    LANGUAGE_ORDER,
+    LANGUAGE_PATHS,
+    OWNER_NAME,
+    SITE_URL,
+    THESIS_REPORT_URL,
+    THESIS_REPO_URL,
+    Content,
+)
+from image_specs import AVATAR, CAT, CUENCA, KNEELING, TEAM, ImageSpec
+
+ROOT = Path(__file__).resolve().parent.parent
+
+# `sizes` hints: they must match the CSS layout so the browser picks the right file.
+AVATAR_SIZES = "120px"
+CAT_SIZES = "224px"
+GALLERY_SIZES = (
+    "(max-width: 43.99rem) calc(100vw - 3rem), "
+    "(max-width: 46rem) calc((100vw - 3.75rem) / 2), "
+    "338px"
+)
+THEME_COLORS = {"light": "#f6f1e7", "dark": "#16150f"}
+
+
+def picture(
+    spec: ImageSpec,
+    alt: str,
+    sizes: str,
+    root: str,
+    *,
+    css_class: str | None = None,
+    eager: bool = False,
+) -> str:
+    """Return a <picture> with WebP sources and a JPEG fallback.
+
+    The intrinsic width/height reserve space before the image loads, which
+    avoids layout shifts. Only the avatar (above the fold) loads eagerly.
+    """
+
+    def srcset(extension: str) -> str:
+        return ", ".join(
+            f"{root}assets/{spec.name}-{width}.{extension} {width}w" for width in sorted(spec.widths)
+        )
+
+    loading = 'fetchpriority="high" decoding="async"' if eager else 'loading="lazy" decoding="async"'
+    class_attr = f' class="{css_class}"' if css_class else ""
+    fallback = f"{root}assets/{spec.name}-{spec.fallback_width}.jpg"
+    return (
+        f'<picture><source type="image/webp" srcset="{srcset("webp")}" sizes="{sizes}">'
+        f'<img{class_attr} src="{fallback}" srcset="{srcset("jpg")}" sizes="{sizes}" '
+        f'width="{spec.largest}" height="{spec.height_for(spec.largest)}" '
+        f'alt="{escape(alt)}" {loading}></picture>'
+    )
+
+
+def root_prefix(lang: str) -> str:
+    """Relative path from a language's page back to the site root."""
+    return "../" if LANGUAGE_PATHS[lang] else ""
+
+
+def render_head(content: Content, root: str) -> str:
+    lang = content.lang
+    canonical = SITE_URL + LANGUAGE_PATHS[lang]
+    alternates = "".join(
+        f'<link rel="alternate" hreflang="{code}" href="{SITE_URL}{LANGUAGE_PATHS[code]}">'
+        for code in LANGUAGE_ORDER
+    )
+    alternates += f'<link rel="alternate" hreflang="x-default" href="{SITE_URL}{LANGUAGE_PATHS[DEFAULT_LANGUAGE]}">'
+    theme = "".join(
+        f'<meta name="theme-color" content="{color}" media="(prefers-color-scheme: {scheme})">'
+        for scheme, color in THEME_COLORS.items()
+    )
+    return (
+        '<meta charset="UTF-8">'
+        '<meta name="viewport" content="width=device-width, initial-scale=1">'
+        f"<title>{escape(content.title)}</title>"
+        f'<meta name="description" content="{escape(content.description)}">'
+        f'<meta property="og:type" content="website">'
+        f'<meta property="og:title" content="{escape(OWNER_NAME)}">'
+        f'<meta property="og:description" content="{escape(content.description)}">'
+        f'<meta property="og:url" content="{canonical}">'
+        f'<link rel="canonical" href="{canonical}">'
+        f"{alternates}{theme}"
+        f'<link rel="icon" href="{root}assets/favicon.png">'
+        f'<link rel="stylesheet" href="{root}styles.css">'
+    )
+
+
+def render_language_switcher(current: str, root: str) -> str:
+    links = []
+    for code in LANGUAGE_ORDER:
+        current_attr = ' aria-current="page"' if code == current else ""
+        links.append(
+            f'<a href="{root}{LANGUAGE_PATHS[code]}"{current_attr} hreflang="{code}" lang="{code}">{code.upper()}</a>'
+        )
+    return f'<div class="lang" aria-label="Language · Idioma · Llengua">{" · ".join(links)}</div>'
+
+
+def render_hero(content: Content, root: str) -> str:
+    avatar = picture(AVATAR, OWNER_NAME, AVATAR_SIZES, root, css_class="avatar", eager=True)
+    return (
+        '<header class="hero">'
+        f"{render_language_switcher(content.lang, root)}"
+        f"{avatar}"
+        f'<p class="kicker">{escape(content.kicker)}</p>'
+        f"<h1>{escape(OWNER_NAME)}</h1>"
+        f'<p class="lead">{escape(content.lead)}</p>'
+        '<nav class="links">'
+        f'<a href="mailto:{EMAIL}">{escape(content.contact_label)}</a>'
+        f'<a href="{GITHUB_URL}">GitHub</a>'
+        f'<a href="#experience">{escape(content.experience_label)}</a>'
+        "</nav></header>"
+    )
+
+
+def render_projects(content: Content) -> str:
+    items = [
+        f"<li><h3>{escape(p.name)}</h3><p>{escape(p.description)}</p>"
+        f'<span class="tag">{escape(p.tags)}</span></li>'
+        for p in content.projects
+    ]
+    thesis = content.thesis
+    items.append(
+        f"<li><h3>{escape(thesis.title)}</h3><p>{escape(thesis.description)}</p>"
+        f'<span class="tag"><a href="{THESIS_REPO_URL}">{escape(thesis.code_label)}</a>'
+        f' · <a href="{THESIS_REPORT_URL}">{escape(thesis.report_label)}</a></span></li>'
+    )
+    return (
+        f'<section id="projects"><h2>{escape(content.projects_heading)}</h2>'
+        f'<ol class="project-list">{"".join(items)}</ol></section>'
+    )
+
+
+def render_home(content: Content) -> str:
+    cards = "".join(
+        f'<article class="card"><b>{escape(c.title)}</b><span>{escape(c.text)}</span></article>'
+        for c in content.home_cards
+    )
+    return (
+        f'<section id="home"><h2>{escape(content.home_heading)}</h2>'
+        f'<p class="subtitle">{escape(content.home_subtitle)}</p>'
+        f'<div class="cards">{cards}</div></section>'
+    )
+
+
+def render_football(content: Content, root: str) -> str:
+    credit = f"CD Cuenca Mestallistes 1925 · {escape(content.cuenca_credit)}"
+    return (
+        f'<section id="football"><h2>{escape(content.football_heading)}</h2>'
+        f'<p class="note note--spaced">{escape(content.football_text)}</p>'
+        '<div class="gallery">'
+        f'<figure class="gallery__kick">{picture(CUENCA, content.cuenca_action_alt, GALLERY_SIZES, root)}'
+        f"<figcaption>{credit}</figcaption></figure>"
+        f'<figure class="gallery__tall">{picture(KNEELING, content.cuenca_kneeling_alt, GALLERY_SIZES, root)}'
+        f"<figcaption>{credit}</figcaption></figure>"
+        f'<figure class="gallery__team">{picture(TEAM, content.team_alt, GALLERY_SIZES, root)}'
+        f"<figcaption>{escape(content.team_caption)}</figcaption></figure>"
+        "</div></section>"
+    )
+
+
+def render_cat(content: Content, root: str) -> str:
+    return (
+        f'<section id="cat"><h2>{escape(content.cat_heading)}</h2>'
+        f'<figure class="cat">{picture(CAT, content.cat_alt, CAT_SIZES, root)}'
+        f"<figcaption>{escape(content.cat_caption)}</figcaption></figure></section>"
+    )
+
+
+def render_experience(content: Content) -> str:
+    jobs = "".join(
+        f"<div><dt>{escape(j.period)}</dt><dd><b>{escape(j.organisation)}</b> · "
+        f"{escape(j.role)}<br>{escape(j.summary)}</dd></div>"
+        for j in content.jobs
+    )
+    return (
+        f'<section id="experience"><h2>{escape(content.experience_heading)}</h2>'
+        f'<dl class="resume">{jobs}</dl><p class="note">{escape(content.education)}</p></section>'
+    )
+
+
+def render_page(lang: str) -> str:
+    """Render the complete HTML document for one language."""
+    content = CONTENT[lang]
+    root = root_prefix(lang)
+    body = (
+        f'<a class="skip" href="#projects">{escape(content.skip_label)}</a>'
+        "<main>"
+        f"{render_hero(content, root)}"
+        f"{render_projects(content)}"
+        f"{render_home(content)}"
+        f"{render_football(content, root)}"
+        f"{render_cat(content, root)}"
+        f"{render_experience(content)}"
+        "</main>"
+        f'<footer><p>© {COPYRIGHT_YEAR} {escape(OWNER_NAME)} · <a href="mailto:{EMAIL}">{EMAIL}</a></p></footer>'
+    )
+    return f'<!DOCTYPE html>\n<html lang="{lang}"><head>{render_head(content, root)}</head><body>{body}</body></html>\n'
+
+
+def output_path(lang: str) -> Path:
+    return ROOT / LANGUAGE_PATHS[lang] / "index.html"
+
+
+def build() -> None:
+    for lang in CONTENT:
+        path = output_path(lang)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(render_page(lang), encoding="utf-8")
+        print(f"wrote {path.relative_to(ROOT)}")
+
+
+def check() -> int:
+    """Return 1 if any committed page differs from a fresh render."""
+    stale = [
+        str(output_path(lang).relative_to(ROOT))
+        for lang in CONTENT
+        if not output_path(lang).exists()
+        or output_path(lang).read_text(encoding="utf-8") != render_page(lang)
+    ]
+    if stale:
+        print("Out of date (run `python3 src/build.py`): " + ", ".join(stale), file=sys.stderr)
+        return 1
+    print("All pages are up to date.")
+    return 0
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--check", action="store_true", help="verify committed pages are current")
+    args = parser.parse_args()
+    if args.check:
+        return check()
+    build()
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

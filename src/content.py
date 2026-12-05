@@ -1,0 +1,221 @@
+"""Site content in every supported language.
+
+Pure data: no markup and no logic. ``build.py`` turns it into HTML.
+The default language (served at the site root) is ``DEFAULT_LANGUAGE``.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+SITE_URL = "https://cperezrev.dev/"
+EMAIL = "carles.perez.revert@gmail.com"
+GITHUB_URL = "https://github.com/cperezrev"
+THESIS_REPO_URL = "https://github.com/cperezrev/TFG"
+THESIS_REPORT_URL = "https://riunet.upv.es/handle/10251/151246"
+COPYRIGHT_YEAR = 2026
+OWNER_NAME = "Carles Pérez Revert"
+
+DEFAULT_LANGUAGE = "es"
+# Order shown in the language switcher.
+LANGUAGE_ORDER = ("ca", "es", "en")
+# Directory of each language relative to the site root ("" = root).
+LANGUAGE_PATHS = {"es": "", "ca": "ca/", "en": "en/"}
+
+
+@dataclass(frozen=True)
+class Project:
+    name: str
+    description: str
+    tags: str
+
+
+@dataclass(frozen=True)
+class Thesis:
+    title: str
+    description: str
+    code_label: str
+    report_label: str
+
+
+@dataclass(frozen=True)
+class Card:
+    title: str
+    text: str
+
+
+@dataclass(frozen=True)
+class Job:
+    period: str
+    organisation: str
+    role: str
+    summary: str
+
+
+@dataclass(frozen=True)
+class Content:
+    lang: str
+    title: str
+    description: str
+    kicker: str
+    lead: str
+    skip_label: str
+    contact_label: str
+    experience_label: str
+    projects_heading: str
+    projects: tuple[Project, ...]
+    thesis: Thesis
+    home_heading: str
+    home_subtitle: str
+    home_cards: tuple[Card, ...]
+    football_heading: str
+    football_text: str
+    cuenca_action_alt: str
+    cuenca_kneeling_alt: str
+    cuenca_credit: str
+    team_caption: str
+    team_alt: str
+    cat_heading: str
+    cat_caption: str
+    cat_alt: str
+    experience_heading: str
+    jobs: tuple[Job, ...]
+    education: str
+
+
+ES = Content(
+    lang="es",
+    title="Carles Pérez Revert · Software developer",
+    description="Software developer en València. Angular, Node y automatización. Entrenador de fútbol base.",
+    kicker="València · software developer",
+    lead="Construyo cosas que se quedan funcionando: aplicaciones Angular y Node en el trabajo, y en casa todo lo que pueda automatizarse.",
+    skip_label="Saltar al contenido",
+    contact_label="Correo",
+    experience_label="Experiencia",
+    projects_heading="Qué he construido",
+    projects=(
+        Project("Zapeo", "App de IPTV para Android TV con perfiles por persona y comprobación de reproducción antes de cada instalación.", "Android · Java"),
+        Project("Mando TV", "Web app para controlar la tele desde el iPhone: pantalla táctil por scrcpy y modo mando cuando la imagen sale en negro.", "Python · WebSocket"),
+        Project("Bots de Telegram y WhatsApp", "Asistentes que responden en grupos y chats, con memoria propia, citas y stickers a partir de la biblioteca del grupo.", "Python · systemd"),
+    ),
+    thesis=Thesis("TFG: app Android", "Matrícula de Honor en el trabajo de fin de grado de Ingeniería Informática (UPV).", "Código", "Memoria"),
+    home_heading="En casa",
+    home_subtitle="Un PC siempre encendido que hace de nube y trabaja mientras duermo.",
+    home_cards=(
+        Card("Gimnasio", "Reserva sola las clases del martes y del jueves a las 19:00."),
+        Card("Precios", "Un script vigila cada mañana lo que quiero comprar y avisa por Telegram."),
+        Card("Red", "Detecta cortes de Internet y distingue los reales de los falsos."),
+        Card("Gasolina", "Compara el precio del GLP por ruta con la API del Ministerio."),
+        Card("Cero IA cuando sobra", "Lo que se repite va en un script con un timer, no en una conversación."),
+    ),
+    football_heading="Fuera del código",
+    football_text="Juego al fútbol en el CD Cuenca Mestallistes 1925. Entre 2018 y 2021 entrené fútbol base en Moixent: me gusta enseñar el juego a los críos y que cada uno mejore a su ritmo. El siguiente paso es sacarme el título UEFA C.",
+    cuenca_action_alt="Jugando con el CD Cuenca Mestallistes 1925",
+    cuenca_kneeling_alt="De rodillas en el campo durante un partido del CD Cuenca Mestallistes 1925",
+    cuenca_credit="Foto: Arastell Fotografía",
+    team_caption="Moixent CF",
+    team_alt="Equipo del Moixent CF posando en el campo antes de un partido",
+    cat_heading="Y en casa",
+    cat_caption="Maulet manda.",
+    cat_alt="Maulet, mi gato, entre las plantas de la terraza",
+    experience_heading="Experiencia",
+    jobs=(
+        Job("2020 – hoy", "Display None Studio", "Software developer", "Full-stack en producto propio y en software a medida para clientes. Angular (PWA e Ionic) en el frontend, NestJS y MySQL en el backend, integraciones de API y de pagos, y CI/CD con GitHub Actions."),
+        Job("2019 – 2020", "Epigram Technologies", "Junior developer", "Angular, panel de administración y pantallas móviles, con Scrum."),
+        Job("2018 – 2021", "Esport Base Moixent", "Entrenador y directivo", "Fútbol base en Infantil, Cadete y Benjamín."),
+        Job("2018", "Stadler Rail", "Beca", "Estado del arte en validación y verificación de software ferroviario."),
+    ),
+    education="Grado en Ingeniería Informática, UPV · mención en Ingeniería del Software (2014 – 2020).",
+)
+
+CA = Content(
+    lang="ca",
+    title="Carles Pérez Revert · Desenvolupador de programari",
+    description="Desenvolupador de programari a València. Angular, Node i automatització. Entrenador de futbol base.",
+    kicker="València · desenvolupador de programari",
+    lead="Construïsc coses que es queden funcionant: aplicacions Angular i Node a la feina, i a casa tot el que es puga automatitzar.",
+    skip_label="Saltar al contingut",
+    contact_label="Correu",
+    experience_label="Experiència",
+    projects_heading="Què he construït",
+    projects=(
+        Project("Zapeo", "App d'IPTV per a Android TV amb perfils per persona i comprovació de reproducció abans de cada instal·lació.", "Android · Java"),
+        Project("Mando TV", "Web app per a controlar la tele des de l'iPhone: pantalla tàctil per scrcpy i mode comandament quan la imatge ix en negre.", "Python · WebSocket"),
+        Project("Bots de Telegram i WhatsApp", "Assistents que responen en grups i xats, amb memòria pròpia, cites i stickers a partir de la biblioteca del grup.", "Python · systemd"),
+    ),
+    thesis=Thesis("TFG: app Android", "Matrícula d'Honor al treball de fi de grau d'Enginyeria Informàtica (UPV).", "Codi", "Memòria"),
+    home_heading="A casa",
+    home_subtitle="Un PC sempre encés que fa de núvol i treballa mentre dorm.",
+    home_cards=(
+        Card("Gimnàs", "Reserva soles les classes de dimarts i dijous a les 19:00."),
+        Card("Preus", "Un script vigila cada matí el que vull comprar i avisa per Telegram."),
+        Card("Xarxa", "Detecta talls d'Internet i distingeix els reals dels falsos."),
+        Card("Gasolina", "Compara el preu del GLP per ruta amb l'API del Ministeri."),
+        Card("Zero IA quan sobra", "El que es repeteix va en un script amb un timer, no en una conversa."),
+    ),
+    football_heading="Fora del codi",
+    football_text="Jugue a futbol al CD Cuenca Mestallistes 1925. Entre 2018 i 2021 vaig entrenar futbol base a Moixent: m'agrada ensenyar el joc als xiquets i que cadascun millore al seu ritme. El següent pas és traure'm el títol UEFA C.",
+    cuenca_action_alt="Jugant amb el CD Cuenca Mestallistes 1925",
+    cuenca_kneeling_alt="De genolls al camp durant un partit del CD Cuenca Mestallistes 1925",
+    cuenca_credit="Foto: Arastell Fotografía",
+    team_caption="Moixent CF",
+    team_alt="Equip del Moixent CF posant al camp abans d'un partit",
+    cat_heading="I a casa",
+    cat_caption="Maulet mana.",
+    cat_alt="Maulet, el meu gat, entre les plantes de la terrassa",
+    experience_heading="Experiència",
+    jobs=(
+        Job("2020 – hui", "Display None Studio", "Desenvolupador de programari", "Full-stack en producte propi i en programari a mida per a clients. Angular (PWA i Ionic) al frontend, NestJS i MySQL al backend, integracions d'API i de pagaments, i CI/CD amb GitHub Actions."),
+        Job("2019 – 2020", "Epigram Technologies", "Desenvolupador junior", "Angular, panell d'administració i pantalles mòbils, amb Scrum."),
+        Job("2018 – 2021", "Esport Base Moixent", "Entrenador i directiu", "Futbol base a Infantil, Cadet i Benjamí."),
+        Job("2018", "Stadler Rail", "Beca", "Estat de l'art en validació i verificació de programari ferroviari."),
+    ),
+    education="Grau en Enginyeria Informàtica, UPV · menció en Enginyeria del Programari (2014 – 2020).",
+)
+
+EN = Content(
+    lang="en",
+    title="Carles Pérez Revert · Software developer",
+    description="Software developer in Valencia, Spain. Angular, Node and automation. Youth football coach.",
+    kicker="Valencia · software developer",
+    lead="I build things that keep working: Angular and Node apps at work, and at home anything that can be automated.",
+    skip_label="Skip to content",
+    contact_label="Email",
+    experience_label="Experience",
+    projects_heading="What I've built",
+    projects=(
+        Project("Zapeo", "IPTV app for Android TV with per-person profiles and a playback check before every install.", "Android · Java"),
+        Project("Mando TV", "Web app to control my TV from an iPhone: touch screen over scrcpy, and a remote mode when the picture goes black.", "Python · WebSocket"),
+        Project("Telegram and WhatsApp bots", "Assistants that answer in groups and chats, with their own memory, quoted replies and stickers built from the group's library.", "Python · systemd"),
+    ),
+    thesis=Thesis("Thesis: Android app", "Top mark (Matrícula de Honor) on my Computer Science degree thesis (UPV).", "Code", "Thesis"),
+    home_heading="At home",
+    home_subtitle="An always-on PC that acts as my cloud and works while I sleep.",
+    home_cards=(
+        Card("Gym", "Books the Tuesday and Thursday 19:00 classes by itself."),
+        Card("Prices", "A script checks what I want to buy every morning and pings me on Telegram."),
+        Card("Network", "Detects Internet outages and tells real ones from false alarms."),
+        Card("Fuel", "Compares LPG prices along my route using the Ministry's API."),
+        Card("No AI when it's overkill", "Anything that repeats goes in a script with a timer, not in a conversation."),
+    ),
+    football_heading="Beyond code",
+    football_text="I play football for CD Cuenca Mestallistes 1925. From 2018 to 2021 I coached youth football in Moixent: I enjoy teaching the game to kids and helping each one improve at their own pace. Next step: earning my UEFA C licence.",
+    cuenca_action_alt="Playing for CD Cuenca Mestallistes 1925",
+    cuenca_kneeling_alt="Kneeling on the pitch during a CD Cuenca Mestallistes 1925 match",
+    cuenca_credit="Photo: Arastell Fotografía",
+    team_caption="Moixent CF",
+    team_alt="Moixent CF squad posing on the pitch before a match",
+    cat_heading="And at home",
+    cat_caption="Maulet is in charge.",
+    cat_alt="Maulet, my cat, among the plants on the terrace",
+    experience_heading="Experience",
+    jobs=(
+        Job("2020 – now", "Display None Studio", "Software developer", "Full-stack work on in-house products and custom software for clients. Angular (PWA and Ionic) on the frontend, NestJS and MySQL on the backend, API and payment integrations, and CI/CD with GitHub Actions."),
+        Job("2019 – 2020", "Epigram Technologies", "Junior developer", "Angular, an admin dashboard and mobile screens, working in Scrum."),
+        Job("2018 – 2021", "Esport Base Moixent", "Coach and board member", "Youth football, under-12, under-16 and under-8 teams."),
+        Job("2018", "Stadler Rail", "Research grant", "State of the art in software validation and verification for railways."),
+    ),
+    education="BSc Computer Science, UPV · Software Engineering specialisation (2014 – 2020).",
+)
+
+CONTENT: dict[str, Content] = {content.lang: content for content in (ES, CA, EN)}

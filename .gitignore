@@ -1,0 +1,10 @@
+# Full-size source photos (kept locally, never published)
+originals/
+
+# Python
+__pycache__/
+*.pyc
+
+# OS / editor
+.DS_Store
+.idea/
