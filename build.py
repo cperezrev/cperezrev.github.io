@@ -22,6 +22,7 @@ T={
      ("2018","Stadler Rail","Beca","Estado del arte en validación y verificación de software ferroviario.")],
  h_fut="Fuera del código",fut="Juego al fútbol en el CD Cuenca Mestallistes 1925. Entre 2018 y 2021 entrené fútbol base en Moixent: me gusta enseñar el juego a los críos y que cada uno mejore a su ritmo. El siguiente paso es sacarme el título UEFA C.",
  h_gato="Y en casa",gato="Maulet manda.",galt="Maulet, mi gato, entre las plantas de la terraza",
+ kalt="De rodillas en el campo durante un partido del CD Cuenca Mestallistes 1925",
  calt="Jugando con el CD Cuenca Mestallistes 1925",ccap="Foto: Arastell Fotografía",
  fcap="Moixent CF",falt="Equipo del Moixent CF posando en el campo antes de un partido",
  edu="Grado en Ingeniería Informática, UPV · mención en Ingeniería del Software (2014 – 2020)."),
@@ -44,6 +45,7 @@ T={
      ("2018","Stadler Rail","Beca","Estat de l'art en validació i verificació de programari ferroviari.")],
  h_fut="Fora del codi",fut="Jugue a futbol al CD Cuenca Mestallistes 1925. Entre 2018 i 2021 vaig entrenar futbol base a Moixent: m'agrada ensenyar el joc als xiquets i que cadascun millore al seu ritme. El següent pas és traure'm el títol UEFA C.",
  h_gato="I a casa",gato="Maulet mana.",galt="Maulet, el meu gat, entre les plantes de la terrassa",
+ kalt="De genolls al camp durant un partit del CD Cuenca Mestallistes 1925",
  calt="Jugant amb el CD Cuenca Mestallistes 1925",ccap="Foto: Arastell Fotografía",
  fcap="Moixent CF",falt="Equip del Moixent CF posant al camp abans d'un partit",
  edu="Grau en Enginyeria Informàtica, UPV · menció en Enginyeria del Programari (2014 – 2020)."),
@@ -66,6 +68,7 @@ T={
      ("2018","Stadler Rail","Research grant","State of the art in software validation and verification for railways.")],
  h_fut="Beyond code",fut="I play football for CD Cuenca Mestallistes 1925. From 2018 to 2021 I coached youth football in Moixent: I enjoy teaching the game to kids and helping each one improve at their own pace. Next step: earning my UEFA C licence.",
  h_gato="And at home",gato="Maulet is in charge.",galt="Maulet, my cat, among the plants on the terrace",
+ kalt="Kneeling on the pitch during a CD Cuenca Mestallistes 1925 match",
  calt="Playing for CD Cuenca Mestallistes 1925",ccap="Photo: Arastell Fotografía",
  fcap="Moixent CF",falt="Moixent CF squad posing on the pitch before a match",
  edu="BSc Computer Science, UPV · Software Engineering specialisation (2014 – 2020)."),
@@ -101,7 +104,7 @@ def page(k):
 <nav class="links"><a href="mailto:{EMAIL}">{t["mail"]}</a><a href="https://github.com/cperezrev">GitHub</a><a href="#experiencia">{t["exp"]}</a></nav></header>
 <section id="proyectos"><h2>{t["h_proj"]}</h2><ol class="rows">{rows}</ol></section>
 <section id="casa"><h2>{t["h_home"]}</h2><p class="sub">{t["sub"]}</p><div class="bento">{cards}</div></section>
-<section id="futbol"><h2>{t["h_fut"]}</h2><p class="edu" style="margin:0 0 1.5rem">{t["fut"]}</p><div class="fotos"><figure>{pic("cuenca",[400,700,1000],SZ,1000,667,t["calt"]).replace("{root}",root)}<figcaption>CD Cuenca Mestallistes 1925 · {t["ccap"]}</figcaption></figure><figure>{pic("equipo",[400,700,1000],SZ,1000,667,t["falt"]).replace("{root}",root)}<figcaption>{t["fcap"]}</figcaption></figure></div></section>
+<section id="futbol"><h2>{t["h_fut"]}</h2><p class="edu" style="margin:0 0 1.5rem">{t["fut"]}</p><div class="fotos"><figure>{pic("cuenca",[400,700,1000],SZ,1000,667,t["calt"]).replace("{root}",root)}<figcaption>CD Cuenca Mestallistes 1925 · {t["ccap"]}</figcaption></figure><figure class="alto">{pic("arrodillado",[300,450,700],SZ,700,1050,t["kalt"]).replace("{root}",root)}<figcaption>CD Cuenca Mestallistes 1925 · {t["ccap"]}</figcaption></figure><figure>{pic("equipo",[400,700,1000],SZ,1000,667,t["falt"]).replace("{root}",root)}<figcaption>{t["fcap"]}</figcaption></figure></div></section>
 <section id="gato"><h2>{t["h_gato"]}</h2><figure class="gato">{pic("gato",[300,450,700],"224px",700,875,t["galt"]).replace("{root}",root)}<figcaption>{t["gato"]}</figcaption></figure></section>
 <section id="experiencia"><h2>{t["h_exp"]}</h2><dl class="cv">{cv}</dl><p class="edu">{t["edu"]}</p></section>
 </main><footer><p>© {2026} Carles Pérez Revert · <a href="mailto:{EMAIL}">{EMAIL}</a></p></footer></body></html>'''
