@@ -20,7 +20,10 @@ T={
      ("2019 – 2020","Epigram Technologies","Junior developer","Angular, panel de administración y pantallas móviles, con Scrum."),
      ("2018 – 2021","Esport Base Moixent","Entrenador y directivo","Fútbol base en Infantil, Cadete y Benjamín."),
      ("2018","Stadler Rail","Beca","Estado del arte en validación y verificación de software ferroviario.")],
- h_fut="Fuera del código",fut="Entreno fútbol base desde 2018. Me gusta enseñar el juego a los críos y que cada uno mejore a su ritmo. El siguiente paso es sacarme el título UEFA C.",
+ h_fut="Fuera del código",fut="Juego al fútbol en el CD Cuenca Mestallistes 1925. Entre 2018 y 2021 entrené fútbol base en Moixent: me gusta enseñar el juego a los críos y que cada uno mejore a su ritmo. El siguiente paso es sacarme el título UEFA C.",
+ h_gato="Y en casa",gato="Maulet manda.",galt="Maulet, mi gato, entre las plantas de la terraza",
+ calt="Jugando con el CD Cuenca Mestallistes 1925",ccap="Foto: Arastell Fotografía",
+ fcap="Club Esport Moixent",falt="Equipo del Club Esport Moixent posando en el campo antes de un partido",
  edu="Grado en Ingeniería Informática, UPV · mención en Ingeniería del Software (2014 – 2020)."),
 "ca":dict(lang="ca",name="Carles Pérez Revert",title="Carles Pérez Revert · Desenvolupador de programari",
  desc="Desenvolupador de programari a València. Angular, Node i automatització. Entrenador de futbol base.",
@@ -39,7 +42,10 @@ T={
      ("2019 – 2020","Epigram Technologies","Desenvolupador junior","Angular, panell d'administració i pantalles mòbils, amb Scrum."),
      ("2018 – 2021","Esport Base Moixent","Entrenador i directiu","Futbol base a Infantil, Cadet i Benjamí."),
      ("2018","Stadler Rail","Beca","Estat de l'art en validació i verificació de programari ferroviari.")],
- h_fut="Fora del codi",fut="Entrene futbol base des de 2018. M'agrada ensenyar el joc als xiquets i que cadascun millore al seu ritme. El següent pas és traure'm el títol UEFA C.",
+ h_fut="Fora del codi",fut="Jugue a futbol al CD Cuenca Mestallistes 1925. Entre 2018 i 2021 vaig entrenar futbol base a Moixent: m'agrada ensenyar el joc als xiquets i que cadascun millore al seu ritme. El següent pas és traure'm el títol UEFA C.",
+ h_gato="I a casa",gato="Maulet mana.",galt="Maulet, el meu gat, entre les plantes de la terrassa",
+ calt="Jugant amb el CD Cuenca Mestallistes 1925",ccap="Foto: Arastell Fotografía",
+ fcap="Club Esport Moixent",falt="Equip del Club Esport Moixent posant al camp abans d'un partit",
  edu="Grau en Enginyeria Informàtica, UPV · menció en Enginyeria del Programari (2014 – 2020)."),
 "en":dict(lang="en",name="Carles Pérez Revert",title="Carles Pérez Revert · Software developer",
  desc="Software developer in Valencia, Spain. Angular, Node and automation. Youth football coach.",
@@ -58,9 +64,21 @@ T={
      ("2019 – 2020","Epigram Technologies","Junior developer","Angular, an admin dashboard and mobile screens, working in Scrum."),
      ("2018 – 2021","Esport Base Moixent","Coach and board member","Youth football, under-12, under-16 and under-8 teams."),
      ("2018","Stadler Rail","Research grant","State of the art in software validation and verification for railways.")],
- h_fut="Beyond code",fut="I have coached youth football since 2018. I enjoy teaching the game to kids and helping each one improve at their own pace. Next step: earning my UEFA C licence.",
+ h_fut="Beyond code",fut="I play football for CD Cuenca Mestallistes 1925. From 2018 to 2021 I coached youth football in Moixent: I enjoy teaching the game to kids and helping each one improve at their own pace. Next step: earning my UEFA C licence.",
+ h_gato="And at home",gato="Maulet is in charge.",galt="Maulet, my cat, among the plants on the terrace",
+ calt="Playing for CD Cuenca Mestallistes 1925",ccap="Photo: Arastell Fotografía",
+ fcap="Club Esport Moixent",falt="Club Esport Moixent squad posing on the pitch before a match",
  edu="BSc Computer Science, UPV · Software Engineering specialisation (2014 – 2020)."),
 }
+
+def pic(name,widths,sizes,w,h,alt,cls="",eager=False):
+    """<picture> con WebP + JPG en varios anchos; w/h = proporción real (evita saltos de maquetación)."""
+    ss=lambda ext:", ".join(f"{{root}}assets/{name}-{x}.{ext} {x}w" for x in widths)
+    mid=widths[len(widths)//2]
+    load='fetchpriority="high" decoding="async"' if eager else 'loading="lazy" decoding="async"'
+    return (f'<picture><source type="image/webp" srcset="{ss("webp")}" sizes="{sizes}">'
+            f'<img{cls} src="{{root}}assets/{name}-{mid}.jpg" srcset="{ss("jpg")}" sizes="{sizes}" width="{w}" height="{h}" alt="{alt}" {load}></picture>')
+SZ="(max-width: 34rem) calc(100vw - 3rem), (max-width: 46rem) calc((100vw - 3.75rem) / 2), 338px"
 PATH={"es":"","ca":"ca/","en":"en/"}
 def page(k):
     t=T[k];root="" if k=="es" else "../"
@@ -79,11 +97,12 @@ def page(k):
 <body><a class="skip" href="#proyectos">{t["skip"]}</a>
 <main>
 <header class="hero"><div class="lang" aria-label="Idioma / Idioma / Language">{sw}</div>
-<img class="foto" src="{root}assets/foto.jpg" width="120" height="120" alt="Carles Pérez Revert"><p class="kicker">{t["kicker"]}</p><h1>{t["name"]}</h1><p class="lead">{t["lead"]}</p>
+{pic("foto",[240,480],"120px",480,480,t["name"],' class="foto"',True).replace("{root}",root)}<p class="kicker">{t["kicker"]}</p><h1>{t["name"]}</h1><p class="lead">{t["lead"]}</p>
 <nav class="links"><a href="mailto:{EMAIL}">{t["mail"]}</a><a href="https://github.com/perezrevert04">GitHub</a><a href="#experiencia">{t["exp"]}</a></nav></header>
 <section id="proyectos"><h2>{t["h_proj"]}</h2><ol class="rows">{rows}</ol></section>
 <section id="casa"><h2>{t["h_home"]}</h2><p class="sub">{t["sub"]}</p><div class="bento">{cards}</div></section>
-<section id="futbol"><h2>{t["h_fut"]}</h2><p class="edu" style="margin:0">{t["fut"]}</p></section>
+<section id="futbol"><h2>{t["h_fut"]}</h2><p class="edu" style="margin:0 0 1.5rem">{t["fut"]}</p><div class="fotos"><figure>{pic("cuenca",[400,700,1000],SZ,1000,667,t["calt"]).replace("{root}",root)}<figcaption>CD Cuenca Mestallistes 1925 · {t["ccap"]}</figcaption></figure><figure>{pic("equipo",[400,700,1000],SZ,1000,667,t["falt"]).replace("{root}",root)}<figcaption>{t["fcap"]}</figcaption></figure></div></section>
+<section id="gato"><h2>{t["h_gato"]}</h2><figure class="gato">{pic("gato",[300,450,700],"224px",700,875,t["galt"]).replace("{root}",root)}<figcaption>{t["gato"]}</figcaption></figure></section>
 <section id="experiencia"><h2>{t["h_exp"]}</h2><dl class="cv">{cv}</dl><p class="edu">{t["edu"]}</p></section>
 </main><footer><p>© {2026} Carles Pérez Revert · <a href="mailto:{EMAIL}">{EMAIL}</a></p></footer></body></html>'''
 for k in T:
