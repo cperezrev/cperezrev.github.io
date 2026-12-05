@@ -85,7 +85,7 @@ def page(k):
     sw=" · ".join(f'<a href="{root}{PATH[x]}"{" aria-current=\"page\"" if x==k else ""} hreflang="{x}" lang="{x}">{x.upper()}</a>' for x in("ca","es","en"))
     alts="".join(f'<link rel="alternate" hreflang="{x}" href="{root}{PATH[x]}">' for x in T)
     rows="".join(f'<li><h3>{a}</h3><p>{b}</p><span class="tag">{c}</span></li>' for a,b,c in t["p"])
-    rows+=f'<li><h3>{t["tfg_t"]}</h3><p>{t["tfg_d"]}</p><span class="tag"><a href="https://github.com/perezrevert04/TFG">{t["code"]}</a> · <a href="https://riunet.upv.es/handle/10251/151246">{t["memo"]}</a></span></li>'
+    rows+=f'<li><h3>{t["tfg_t"]}</h3><p>{t["tfg_d"]}</p><span class="tag"><a href="https://github.com/cperezrev/TFG">{t["code"]}</a> · <a href="https://riunet.upv.es/handle/10251/151246">{t["memo"]}</a></span></li>'
     cards="".join(f'<article><b>{a}</b><span>{b}</span></article>' for a,b in t["b"])
     cv="".join(f'<div><dt>{d}</dt><dd><b>{o}</b> · {r}<br>{x}</dd></div>' for d,o,r,x in t["cv"])
     return f'''<!DOCTYPE html>
@@ -98,7 +98,7 @@ def page(k):
 <main>
 <header class="hero"><div class="lang" aria-label="Idioma / Idioma / Language">{sw}</div>
 {pic("foto",[240,480],"120px",480,480,t["name"],' class="foto"',True).replace("{root}",root)}<p class="kicker">{t["kicker"]}</p><h1>{t["name"]}</h1><p class="lead">{t["lead"]}</p>
-<nav class="links"><a href="mailto:{EMAIL}">{t["mail"]}</a><a href="https://github.com/perezrevert04">GitHub</a><a href="#experiencia">{t["exp"]}</a></nav></header>
+<nav class="links"><a href="mailto:{EMAIL}">{t["mail"]}</a><a href="https://github.com/cperezrev">GitHub</a><a href="#experiencia">{t["exp"]}</a></nav></header>
 <section id="proyectos"><h2>{t["h_proj"]}</h2><ol class="rows">{rows}</ol></section>
 <section id="casa"><h2>{t["h_home"]}</h2><p class="sub">{t["sub"]}</p><div class="bento">{cards}</div></section>
 <section id="futbol"><h2>{t["h_fut"]}</h2><p class="edu" style="margin:0 0 1.5rem">{t["fut"]}</p><div class="fotos"><figure>{pic("cuenca",[400,700,1000],SZ,1000,667,t["calt"]).replace("{root}",root)}<figcaption>CD Cuenca Mestallistes 1925 · {t["ccap"]}</figcaption></figure><figure>{pic("equipo",[400,700,1000],SZ,1000,667,t["falt"]).replace("{root}",root)}<figcaption>{t["fcap"]}</figcaption></figure></div></section>
