@@ -1,6 +1,7 @@
 /* Home-page intro: the page builds itself live.
    The real stylesheet is switched off, fetched, and typed back in with jokes
    between the sections, so the visitor watches the actual CSS style the actual page.
+   Page text is typed in character by character as each part appears.
    Progressive enhancement: without JavaScript or with reduced motion, nothing happens. */
 (function () {
   "use strict";
@@ -206,6 +207,8 @@
     panel.appendChild(skip);
 
     var hidden = [];
+    var pending = []; /* page text still to be typed: {node, full, owner} */
+    var seenNodes = [];
     Object.keys(REVEAL).forEach(function (name) {
       REVEAL[name].forEach(function (selector) {
         document.querySelectorAll(selector).forEach(function (element) {
@@ -213,6 +216,20 @@
           hidden.push(element);
         });
       });
+    });
+    /* Blank every text node of the hidden parts; each is typed back when its part is revealed. */
+    hidden.forEach(function (element) {
+      var walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+      while (walker.nextNode()) {
+        var node = walker.currentNode;
+        if (node.data.trim() && seenNodes.indexOf(node) === -1) {
+          seenNodes.push(node);
+          pending.push({ node: node, full: node.data, owner: element });
+        }
+      }
+    });
+    pending.forEach(function (item) {
+      item.node.data = "";
     });
 
     function firstOf(name) {
@@ -244,6 +261,35 @@
       focusSection(name);
     }
 
+    /* Type the page's own text, as if someone were writing it, for the parts now visible. */
+    function typePage(done) {
+      var queue = pending.filter(function (item) {
+        return !item.owner.classList.contains("intro-hidden") && item.node.data !== item.full;
+      });
+      var total = queue.reduce(function (sum, item) {
+        return sum + item.full.length;
+      }, 0);
+      var step = Math.max(1, Math.ceil(total / 140)); /* long parts speed up: ~3 s at most */
+      var current = 0;
+      var offset = 0;
+      (function tick() {
+        if (current >= queue.length) {
+          typing = null;
+          done();
+          return;
+        }
+        var item = queue[current];
+        offset = Math.min(item.full.length, offset + step);
+        item.node.data = item.full.slice(0, offset);
+        if (offset >= item.full.length) {
+          current += 1;
+          offset = 0;
+        }
+        typing = window.setTimeout(tick, total ? 22 : 0);
+      })();
+    }
+    var typing = null;
+
     link.disabled = true;
     document.head.appendChild(live);
     document.body.appendChild(panel);
@@ -252,6 +298,10 @@
 
     function finish() {
       window.clearTimeout(timer);
+      window.clearTimeout(typing);
+      pending.forEach(function (item) {
+        item.node.data = item.full;
+      });
       storage("set");
       document.removeEventListener("keydown", onKey);
       link.disabled = false;
@@ -290,7 +340,9 @@
       if (lines[index].indexOf(REVEAL_MARK) === 0) {
         lines[index].slice(REVEAL_MARK.length).split("|").forEach(revealSection);
         index += 1;
-        timer = window.setTimeout(typeLine, 900);
+        typePage(function () {
+          timer = window.setTimeout(typeLine, 700);
+        });
         return;
       }
       var line = lines[index] + "\n";
