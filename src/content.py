@@ -61,6 +61,7 @@ class Content:
     description: str
     kicker: str
     lead: str
+    origin: str
     skip_label: str
     contact_label: str
     cv_label: str
@@ -92,6 +93,7 @@ ES = Content(
     description="Software developer en València. Angular, Node y automatización. Entrenador de fútbol base.",
     kicker="València · software developer",
     lead="Desarrollo aplicaciones Angular y Node que siguen funcionando mucho después de entregarlas. Y en casa, si algo se repite más de dos veces, acabo escribiendo un script que lo haga por mí.",
+    origin="Nacido y criado en Moixent; ahora vivo en València.",
     skip_label="Saltar al contenido",
     contact_label="Correo",
     cv_label="CV",
@@ -138,6 +140,7 @@ CA = Content(
     description="Desenvolupador de programari a València. Angular, Node i automatització. Entrenador de futbol base.",
     kicker="València · desenvolupador de programari",
     lead="Desenvolupe aplicacions Angular i Node que continuen funcionant molt després d'entregar-les. I a casa, si alguna cosa es repeteix més de dues vegades, acabe escrivint un script que ho faça per mi.",
+    origin="Nascut i criat a Moixent; ara visc a València.",
     skip_label="Saltar al contingut",
     contact_label="Correu",
     cv_label="CV",
@@ -184,6 +187,7 @@ EN = Content(
     description="Software developer in Valencia, Spain. Angular, Node and automation. Youth football coach.",
     kicker="Valencia · software developer",
     lead="I build Angular and Node apps that keep working long after they're delivered. And at home, if something happens more than twice, I end up writing a script to do it for me.",
+    origin="Born and raised in Moixent; now living in València.",
     skip_label="Skip to content",
     contact_label="Email",
     cv_label="Résumé",

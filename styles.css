@@ -168,9 +168,15 @@ h1 {
 
 .lead {
   max-width: 34rem;
-  margin: 0 0 2rem;
+  margin: 0 0 0.75rem;
   font-size: clamp(1.2rem, 3.2vw, 1.55rem);
   line-height: 1.4;
+}
+
+.origin {
+  margin: 0 0 2rem;
+  color: var(--muted);
+  font: 0.9rem var(--font-mono);
 }
 
 .links {

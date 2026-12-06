@@ -97,6 +97,8 @@ def person_json_ld(content: Content) -> str:
         "image": f"{SITE_URL}assets/og.jpg",
         "jobTitle": "Software developer",
         "description": content.description,
+        "birthPlace": {"@type": "Place", "name": "Moixent"},
+        "homeLocation": {"@type": "Place", "name": "València"},
         "sameAs": [GITHUB_URL, LINKEDIN_URL],
         "address": {"@type": "PostalAddress", "addressLocality": "València", "addressCountry": "ES"},
     }
@@ -211,6 +213,7 @@ def render_hero(content: Content, root: str) -> str:
         f'<p class="kicker">{escape(content.kicker)}</p>'
         f"<h1>{escape(OWNER_NAME)}</h1>"
         f'<p class="lead">{escape(content.lead)}</p>'
+        f'<p class="origin">{escape(content.origin)}</p>'
         '<nav class="links">'
         f'<a href="{GITHUB_URL}">GitHub</a>'
         f'<a href="{LINKEDIN_URL}">LinkedIn</a>'
