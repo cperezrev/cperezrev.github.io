@@ -160,11 +160,19 @@
     });
 
     function revealSection(name) {
+      var first = null;
       (REVEAL[name] || []).forEach(function (selector) {
         document.querySelectorAll(selector).forEach(function (element) {
           element.classList.remove("intro-hidden");
+          first = first || element;
         });
       });
+      /* Follow the action: bring the part being written to the top of the visible area. */
+      if (first && name !== "Base") {
+        window.setTimeout(function () {
+          first.scrollIntoView({ behavior: "smooth", block: "start" });
+        }, 50);
+      }
     }
 
     link.disabled = true;

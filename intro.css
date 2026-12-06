@@ -79,3 +79,26 @@ body.intro-avatar-ready .hero .avatar {
 .intro-hidden {
   display: none !important;
 }
+
+/* Wide screens: the code panel docks to the right so page and code are both fully visible. */
+@media (min-width: 75rem) {
+  body.intro-active {
+    padding-right: 38vw;
+    padding-bottom: 0;
+  }
+
+  #intro {
+    top: 0;
+    left: auto;
+    width: 38vw;
+    height: auto;
+    border-top: 0;
+    border-left: 2px solid #f08a4b;
+    box-shadow: -8px 0 30px rgb(0 0 0 / 0.35);
+    font-size: 14px;
+  }
+
+  #intro.intro-done {
+    transform: translateX(105%);
+  }
+}
