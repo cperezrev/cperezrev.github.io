@@ -14,7 +14,7 @@ from html import escape
 from pathlib import Path
 
 from build import ROOT, cv_filename
-from content import CONTENT, EMAIL, GITHUB_URL, LINKEDIN_URL, OWNER_NAME, SITE_URL, Content
+from content import CONTENT, GITHUB_URL, LINKEDIN_URL, OWNER_NAME, SITE_URL, Content
 
 CSS = """
 @page { size: A4; margin: 16mm 18mm; }
@@ -47,7 +47,7 @@ def render_cv(content: Content) -> str:
         f"<div><b>{escape(thesis.title)}</b><br>{escape(thesis.description)}</div></div>"
     )
     contact = " · ".join(
-        [EMAIL, SITE_URL.removeprefix("https://").rstrip("/"), LINKEDIN_URL.removeprefix("https://www."), GITHUB_URL.removeprefix("https://")]
+        [SITE_URL.removeprefix("https://").rstrip("/"), LINKEDIN_URL.removeprefix("https://www."), GITHUB_URL.removeprefix("https://")]
     )
     return (
         f'<!DOCTYPE html><html lang="{content.lang}"><head><meta charset="UTF-8">'

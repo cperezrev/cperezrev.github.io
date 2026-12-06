@@ -18,7 +18,6 @@ from content import (
     CONTENT,
     COPYRIGHT_YEAR,
     DEFAULT_LANGUAGE,
-    EMAIL,
     GITHUB_URL,
     LINKEDIN_URL,
     LANGUAGE_ORDER,
@@ -213,7 +212,6 @@ def render_hero(content: Content, root: str) -> str:
         f"<h1>{escape(OWNER_NAME)}</h1>"
         f'<p class="lead">{escape(content.lead)}</p>'
         '<nav class="links">'
-        f'<a href="mailto:{EMAIL}">{escape(content.contact_label)}</a>'
         f'<a href="{GITHUB_URL}">GitHub</a>'
         f'<a href="{LINKEDIN_URL}">LinkedIn</a>'
         f'<a href="{root}cv/{cv_filename(content.lang)}">{escape(content.cv_label)}</a>'
@@ -302,7 +300,7 @@ def render_page(lang: str) -> str:
         f"{render_cat(content, root)}"
         f"{render_experience(content)}"
         "</main>"
-        f'<footer><p>© {COPYRIGHT_YEAR} {escape(OWNER_NAME)} · <a href="mailto:{EMAIL}">{EMAIL}</a></p></footer>'
+        f'<footer><p>© {COPYRIGHT_YEAR} {escape(OWNER_NAME)}</p></footer>'
     )
     return f'<!DOCTYPE html>\n<html lang="{lang}"><head>{render_head(content, root)}</head><body>{body}</body></html>\n'
 

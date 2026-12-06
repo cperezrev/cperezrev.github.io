@@ -9,6 +9,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 SITE_URL = "https://cperezrev.dev/"
+# Not published for now (see build.py / cv.py): the contact method is still undecided.
 EMAIL = "carles.perez.revert@gmail.com"
 GITHUB_URL = "https://github.com/cperezrev"
 LINKEDIN_URL = "https://www.linkedin.com/in/cperezrevert"
