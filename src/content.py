@@ -11,6 +11,7 @@ from dataclasses import dataclass
 SITE_URL = "https://cperezrev.dev/"
 EMAIL = "carles.perez.revert@gmail.com"
 GITHUB_URL = "https://github.com/cperezrev"
+LINKEDIN_URL = "https://www.linkedin.com/in/cperezrevert"
 THESIS_REPO_URL = "https://github.com/cperezrev/TFG"
 THESIS_REPORT_URL = "https://riunet.upv.es/handle/10251/151246"
 COPYRIGHT_YEAR = 2026
@@ -61,6 +62,7 @@ class Content:
     lead: str
     skip_label: str
     contact_label: str
+    cv_label: str
     experience_label: str
     projects_heading: str
     projects: tuple[Project, ...]
@@ -91,6 +93,7 @@ ES = Content(
     lead="Desarrollo aplicaciones Angular y Node que siguen funcionando mucho después de entregarlas. Y en casa, si algo se repite más de dos veces, acabo escribiendo un script que lo haga por mí.",
     skip_label="Saltar al contenido",
     contact_label="Correo",
+    cv_label="CV",
     experience_label="Experiencia",
     projects_heading="Qué he construido",
     projects=(
@@ -99,7 +102,7 @@ ES = Content(
         Project("Bots de Telegram y WhatsApp", "Asistentes que responden en grupos y chats, con memoria propia, citas y stickers a partir de la biblioteca del grupo.", "Python · systemd"),
     ),
     thesis=Thesis("TFG: app Android", "Matrícula de Honor en el trabajo de fin de grado de Ingeniería Informática (UPV).", "Código", "Memoria"),
-    home_heading="En casa",
+    home_heading="El taller",
     home_subtitle="Un PC siempre encendido que hace de nube y trabaja mientras duermo.",
     home_cards=(
         Card("Gimnasio", "Reserva sola las clases a las que quiero ir, para no tener que acordarme."),
@@ -115,7 +118,7 @@ ES = Content(
     cuenca_credit="Foto: Arastell Fotografía",
     team_caption="Moixent CF",
     team_alt="Equipo del Moixent CF posando en el campo antes de un partido",
-    cat_heading="Y en casa",
+    cat_heading="El jefe",
     cat_caption="Maulet manda.",
     cat_alt="Maulet, mi gato, entre las plantas de la terraza",
     experience_heading="Experiencia",
@@ -136,6 +139,7 @@ CA = Content(
     lead="Desenvolupe aplicacions Angular i Node que continuen funcionant molt després d'entregar-les. I a casa, si alguna cosa es repeteix més de dues vegades, acabe escrivint un script que ho faça per mi.",
     skip_label="Saltar al contingut",
     contact_label="Correu",
+    cv_label="CV",
     experience_label="Experiència",
     projects_heading="Què he construït",
     projects=(
@@ -144,7 +148,7 @@ CA = Content(
         Project("Bots de Telegram i WhatsApp", "Assistents que responen en grups i xats, amb memòria pròpia, cites i stickers a partir de la biblioteca del grup.", "Python · systemd"),
     ),
     thesis=Thesis("TFG: app Android", "Matrícula d'Honor al treball de fi de grau d'Enginyeria Informàtica (UPV).", "Codi", "Memòria"),
-    home_heading="A casa",
+    home_heading="El taller",
     home_subtitle="Un PC sempre encés que fa de núvol i treballa mentre dorm.",
     home_cards=(
         Card("Gimnàs", "Reserva soles les classes a què vull anar, per no haver de recordar-ho."),
@@ -160,7 +164,7 @@ CA = Content(
     cuenca_credit="Foto: Arastell Fotografía",
     team_caption="Moixent CF",
     team_alt="Equip del Moixent CF posant al camp abans d'un partit",
-    cat_heading="I a casa",
+    cat_heading="El cap",
     cat_caption="Maulet mana.",
     cat_alt="Maulet, el meu gat, entre les plantes de la terrassa",
     experience_heading="Experiència",
@@ -181,6 +185,7 @@ EN = Content(
     lead="I build Angular and Node apps that keep working long after they're delivered. And at home, if something happens more than twice, I end up writing a script to do it for me.",
     skip_label="Skip to content",
     contact_label="Email",
+    cv_label="Résumé",
     experience_label="Experience",
     projects_heading="What I've built",
     projects=(
@@ -189,7 +194,7 @@ EN = Content(
         Project("Telegram and WhatsApp bots", "Assistants that answer in groups and chats, with their own memory, quoted replies and stickers built from the group's library.", "Python · systemd"),
     ),
     thesis=Thesis("Thesis: Android app", "Top mark (Matrícula de Honor) on my Computer Science degree thesis (UPV).", "Code", "Thesis"),
-    home_heading="At home",
+    home_heading="The workshop",
     home_subtitle="An always-on PC that acts as my cloud and works while I sleep.",
     home_cards=(
         Card("Gym", "Books the classes I want by itself, so I never have to remember."),
@@ -205,7 +210,7 @@ EN = Content(
     cuenca_credit="Photo: Arastell Fotografía",
     team_caption="Moixent CF",
     team_alt="Moixent CF squad posing on the pitch before a match",
-    cat_heading="And at home",
+    cat_heading="The boss",
     cat_caption="Maulet is in charge.",
     cat_alt="Maulet, my cat, among the plants on the terrace",
     experience_heading="Experience",

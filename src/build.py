@@ -20,6 +20,7 @@ from content import (
     DEFAULT_LANGUAGE,
     EMAIL,
     GITHUB_URL,
+    LINKEDIN_URL,
     LANGUAGE_ORDER,
     LANGUAGE_PATHS,
     OWNER_NAME,
@@ -97,7 +98,7 @@ def person_json_ld(content: Content) -> str:
         "image": f"{SITE_URL}assets/og.jpg",
         "jobTitle": "Software developer",
         "description": content.description,
-        "sameAs": [GITHUB_URL],
+        "sameAs": [GITHUB_URL, LINKEDIN_URL],
         "address": {"@type": "PostalAddress", "addressLocality": "València", "addressCountry": "ES"},
     }
     return json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
@@ -142,6 +143,10 @@ EXTRA_FILES = {
     "robots.txt": render_robots,
     "404.html": render_404,
 }
+
+
+def cv_filename(lang: str) -> str:
+    return f"Carles-Perez-Revert-CV-{lang}.pdf"
 
 
 def root_prefix(lang: str) -> str:
@@ -210,6 +215,8 @@ def render_hero(content: Content, root: str) -> str:
         '<nav class="links">'
         f'<a href="mailto:{EMAIL}">{escape(content.contact_label)}</a>'
         f'<a href="{GITHUB_URL}">GitHub</a>'
+        f'<a href="{LINKEDIN_URL}">LinkedIn</a>'
+        f'<a href="{root}cv/{cv_filename(content.lang)}">{escape(content.cv_label)}</a>'
         f'<a href="#experience">{escape(content.experience_label)}</a>'
         "</nav></header>"
     )
