@@ -200,7 +200,7 @@ def render_language_switcher(current: str, root: str) -> str:
         links.append(
             f'<a href="{root}{LANGUAGE_PATHS[code]}"{current_attr} hreflang="{code}" lang="{code}">{code.upper()}</a>'
         )
-    return f'<div class="lang" aria-label="Language · Idioma · Llengua">{" · ".join(links)}</div>'
+    return f'<nav class="lang" aria-label="Language · Idioma · Llengua">{" · ".join(links)}</nav>'
 
 
 def render_hero(content: Content, root: str) -> str:
