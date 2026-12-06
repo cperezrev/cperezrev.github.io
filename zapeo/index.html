@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Zapeo</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="theme-color" content="#0b0e13">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Zapeo">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <h1>Zapeo</h1>
+  <p id="status" role="status"></p>
+
+  <section id="setup" hidden>
+    <h2>Tu lista IPTV</h2>
+    <p>Se guarda solo en este iPhone y no se envía a ningún servidor nuestro.</p>
+    <form id="url-form">
+      <input id="url" type="url" inputmode="url" placeholder="https://…/get.php?username=…&password=…"
+             autocomplete="off" autocapitalize="off" spellcheck="false" required>
+      <button>Guardar lista</button>
+    </form>
+    <p>O trae los perfiles y la lista desde la TV (Ajustes → web del móvil → Descargar copia):</p>
+    <input id="backup" type="file" accept=".json,application/json">
+  </section>
+
+  <section id="home" hidden>
+    <h2 id="who"></h2>
+    <label for="profile-select" id="profile-label" hidden>Perfil</label>
+    <select id="profile-select" hidden></select>
+    <p id="list-host"></p>
+    <button id="run-diag">Comprobar el proveedor</button>
+    <ul class="log" id="log"></ul>
+    <button id="change" class="sec">Cambiar la lista</button>
+    <button id="wipe" class="sec">Borrar los datos de este iPhone</button>
+  </section>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>
