@@ -1,0 +1,16 @@
+{
+  "defaults": {
+    "standard": "WCAG2AA",
+    "runners": ["axe", "htmlcs"],
+    "timeout": 30000,
+    "chromeLaunchConfig": {
+      "args": ["--no-sandbox", "--force-prefers-reduced-motion"]
+    }
+  },
+  "urls": [
+    "http://localhost:8000/",
+    "http://localhost:8000/ca/",
+    "http://localhost:8000/en/",
+    "http://localhost:8000/404.html"
+  ]
+}

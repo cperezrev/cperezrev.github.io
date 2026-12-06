@@ -24,7 +24,7 @@ ORIGINALS = ROOT / "originals"
 ASSETS = ROOT / "assets"
 
 WEBP_QUALITY = 78
-JPEG_QUALITY = 80
+JPEG_QUALITY = 72
 
 Box = tuple[int, int, int, int]  # left, top, right, bottom
 

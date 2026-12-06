@@ -39,6 +39,11 @@ python3 src/images.py
 
 Preview locally by opening `index.html`, or with `python3 -m http.server`.
 
+## CI
+
+On every push: tests and a check that the generated pages are current, a link check
+(lychee) and a WCAG 2 AA accessibility check (pa11y-ci, `.pa11yci.json`).
+
 ## Design notes
 
 - **Responsive images:** every photo is exported in several widths as WebP with a

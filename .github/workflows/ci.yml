@@ -20,3 +20,29 @@ jobs:
         run: python3 src/build.py --check
       - name: Run tests
         run: python3 -m unittest discover -s tests -v
+
+  links:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: lycheeverse/lychee-action@v2
+        with:
+          # 999/403/429: LinkedIn and some universities reject bots, the pages exist.
+          args: >-
+            --no-progress --root-dir "${{ github.workspace }}"
+            --accept 200,403,429,999
+            --exclude '^mailto:'
+            index.html ca/index.html en/index.html 404.html
+          fail: true
+
+  accessibility:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Serve the site
+        run: python3 -m http.server 8000 &
+      - name: Run pa11y (WCAG 2 AA)
+        run: npx --yes pa11y-ci@3 --config .pa11yci.json
