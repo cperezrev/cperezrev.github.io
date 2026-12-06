@@ -74,6 +74,50 @@
         en: "Finally, phones: if it looks bad there, it definitely never passed through my hands.",
       },
     },
+    /* Phase 1: the content gets written, unstyled. Each step reveals part(s) of the page. */
+    content: [
+      {
+        reveal: ["Base", "Hero"],
+        es: ["A ver, lo primero: mi nombre. Eso lo tengo claro.", "mmm... ¿cómo me describiría? Algo serio, pero sin pasarme."],
+        ca: ["A vore, el primer: el meu nom. Això ho tinc clar.", "mmm... com em descriuria? Alguna cosa seriosa, però sense passar-me."],
+        en: ["Right, first thing: my name. That one I know.", "hmm... how would I describe myself? Serious, but not too serious."],
+      },
+      {
+        reveal: ["Projects"],
+        es: ["Ahora lo que he construido. Ojo, que no parezca que presumo."],
+        ca: ["Ara el que he construït. Ull, que no semble que presumisc."],
+        en: ["Now what I've built. Careful not to sound like I'm bragging."],
+      },
+      {
+        reveal: ["Home cards"],
+        es: ["Mis cacharros de casa. Aquí ya no puedo disimular."],
+        ca: ["Els meus trastos de casa. Aquí ja no puc dissimular."],
+        en: ["My gadgets at home. No point pretending here."],
+      },
+      {
+        reveal: ["Football gallery"],
+        es: ["Repasemos mi vida: fútbol, ajedrez, vóley playa... vale, soy más de deporte que de sofá."],
+        ca: ["Repassem la meua vida: futbol, escacs, vòlei platja... vaja, sóc més d'esport que de sofà."],
+        en: ["Let's go over my life: football, chess, beach volleyball... fine, I'm more sport than sofa."],
+      },
+      {
+        reveal: ["Cat"],
+        es: ["Y el gato. Sin Maulet esto no sería una web personal."],
+        ca: ["I el gat. Sense Maulet això no seria una web personal."],
+        en: ["And the cat. Without Maulet this wouldn't be a personal website."],
+      },
+      {
+        reveal: ["Experience", "Footer"],
+        es: ["Y la experiencia. Repasemos el currículum sin inventarme nada."],
+        ca: ["I l'experiència. Repassem el currículum sense inventar-me res."],
+        en: ["And the experience. Let's go through the résumé without making anything up."],
+      },
+    ],
+    ugly: {
+      es: ["Vale. Esto queda feo.", "Parece un documento de Word de 1997.", "Vamos a darle forma."],
+      ca: ["Bé. Això queda lleig.", "Sembla un document de Word de 1997.", "Anem a donar-li forma."],
+      en: ["Okay. This looks ugly.", "It looks like a Word document from 1997.", "Let's give it some shape."],
+    },
     close: {
       es: "Listo. Ahora sí es una web. Pasa, que hay gato.",
       ca: "Fet. Ara sí que és una web. Passa, que hi ha gat.",
@@ -93,6 +137,7 @@
     Footer: ["footer"],
   };
 
+  var REVEAL_MARK = "\u0001reveal:"; /* control line: reveal page parts, nothing is typed */
   var SEEN_KEY = "intro-seen";
   var html = document.documentElement;
   var link = document.querySelector('link[rel="stylesheet"][href$="styles.css"]');
@@ -120,6 +165,17 @@
   /** Turn the stylesheet into the sequence of lines to type, jokes included. */
   function buildScript(css) {
     var lines = TEXT.open[LANG].concat([""]);
+    TEXT.content.forEach(function (step) {
+      step[LANG].forEach(function (text) {
+        lines.push("/* " + text + " */");
+      });
+      lines.push(REVEAL_MARK + step.reveal.join("|"), "");
+    });
+    lines.push(REVEAL_MARK + "Hero"); /* back to the top to look at the damage */
+    TEXT.ugly[LANG].forEach(function (text) {
+      lines.push("/* " + text + " */");
+    });
+    lines.push("");
     css.split("\n").forEach(function (line) {
       var heading = line.match(/^\/\* ---- (.+?) -+ \*\/$/);
       if (heading && TEXT.sections[heading[1]]) {
@@ -159,20 +215,33 @@
       });
     });
 
-    function revealSection(name) {
+    function firstOf(name) {
       var first = null;
       (REVEAL[name] || []).forEach(function (selector) {
         document.querySelectorAll(selector).forEach(function (element) {
-          element.classList.remove("intro-hidden");
           first = first || element;
         });
       });
-      /* Follow the action: bring the part being written to the top of the visible area. */
-      if (first && name !== "Base") {
+      return first;
+    }
+
+    /* Follow the action: bring the part being written to the top of the visible area. */
+    function focusSection(name) {
+      var first = name === "Base" ? null : firstOf(name);
+      if (first) {
         window.setTimeout(function () {
           first.scrollIntoView({ behavior: "smooth", block: "start" });
         }, 50);
       }
+    }
+
+    function revealSection(name) {
+      (REVEAL[name] || []).forEach(function (selector) {
+        document.querySelectorAll(selector).forEach(function (element) {
+          element.classList.remove("intro-hidden");
+        });
+      });
+      focusSection(name);
     }
 
     link.disabled = true;
@@ -218,12 +287,18 @@
         timer = window.setTimeout(finish, 1200);
         return;
       }
+      if (lines[index].indexOf(REVEAL_MARK) === 0) {
+        lines[index].slice(REVEAL_MARK.length).split("|").forEach(revealSection);
+        index += 1;
+        timer = window.setTimeout(typeLine, 900);
+        return;
+      }
       var line = lines[index] + "\n";
       var isJoke = /^\/\* [A-ZÀ-Úa-zà-ú]/.test(lines[index]) && lines[index].indexOf("----") === -1;
       var offset = 0;
       var heading = lines[index].match(/^\/\* ---- (.+?) -+ \*\/$/);
       if (heading) {
-        revealSection(heading[1]);
+        focusSection(heading[1]);
       }
       index += 1;
 
