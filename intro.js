@@ -23,6 +23,13 @@
         "/* No content either, actually: it's blank. Give me a sec. */",
       ],
     },
+    /* Phase 0: a bare terminal on the blank page, where the stylesheet gets created. */
+    boot: [
+      "mkdir cperezrev.dev && cd cperezrev.dev",
+      "touch index.html styles.css",
+      "ls",
+      "nano styles.css",
+    ],
     sections: {
       "Design tokens": {
         es: "Primero los colores. Un beige cálido, porque el blanco puro cansa y el negro puro da miedo.",
@@ -139,6 +146,7 @@
   };
 
   var REVEAL_MARK = "\u0001reveal:"; /* control line: reveal page parts, nothing is typed */
+  var PROMPT_USER = "carles@valencia";
   var SEEN_KEY = "intro-seen";
   var html = document.documentElement;
   var link = document.querySelector('link[rel="stylesheet"][href$="styles.css"]');
@@ -194,6 +202,9 @@
     var panel = document.createElement("div");
     var code = document.createElement("pre");
     var skip = document.createElement("button");
+    var bar = document.createElement("div");
+    var title = document.createElement("span");
+    var cursor = document.createElement("span");
     var typedText = "";
     var index = 0;
     var timer = null;
@@ -203,6 +214,14 @@
     code.setAttribute("aria-hidden", "true");
     skip.type = "button";
     skip.textContent = TEXT.skip[LANG];
+    bar.className = "intro-bar";
+    bar.setAttribute("aria-hidden", "true");
+    bar.innerHTML = "<i></i><i></i><i></i>";
+    title.textContent = PROMPT_USER + ": ~";
+    bar.appendChild(title);
+    cursor.className = "intro-cursor";
+    panel.classList.add("intro-boot");
+    panel.appendChild(bar);
     panel.appendChild(code);
     panel.appendChild(skip);
 
@@ -323,9 +342,14 @@
       }
     }
 
+    function show(text) {
+      code.textContent = text;
+      code.appendChild(cursor);
+    }
+
     function render() {
       live.textContent = typedText;
-      code.textContent = typedText;
+      show(typedText);
       code.scrollTop = code.scrollHeight;
       if (/\.avatar \{[^}]*\}/.test(typedText)) {
         document.body.classList.add("intro-avatar-ready");
@@ -368,10 +392,63 @@
       })();
     }
 
+    /* Phase 0: type shell commands into the terminal, then "open" the editor and dock. */
+    function boot(done) {
+      var dir = "~";
+      var screen = "";
+      var command = 0;
+      function prompt() {
+        return PROMPT_USER + ":" + dir + "$ ";
+      }
+      function nextCommand() {
+        if (command >= TEXT.boot.length) {
+          timer = window.setTimeout(done, 500);
+          return;
+        }
+        var text = TEXT.boot[command];
+        var offset = 0;
+        command += 1;
+        var base = screen + prompt();
+        (function typeChars() {
+          offset += 1;
+          show(base + text.slice(0, offset));
+          if (offset < text.length) {
+            timer = window.setTimeout(typeChars, 45 + Math.random() * 50);
+            return;
+          }
+          timer = window.setTimeout(function () {
+            if (text.indexOf("cd ") !== -1) {
+              dir = "~/cperezrev.dev";
+              title.textContent = PROMPT_USER + ": " + dir;
+            }
+            screen = base + text + "\n";
+            if (text === "ls") {
+              screen += "index.html  styles.css\n";
+            }
+            show(screen);
+            timer = window.setTimeout(nextCommand, 450);
+          }, 350);
+        })();
+      }
+      nextCommand();
+    }
+
+    function dock() {
+      title.textContent = "GNU nano \u00b7 styles.css";
+      show("");
+      panel.classList.remove("intro-boot");
+      panel.classList.add("intro-dock");
+      timer = window.setTimeout(function () {
+        panel.classList.remove("intro-dock");
+        typeLine();
+      }, 700);
+    }
+
     skip.addEventListener("click", finish);
     document.addEventListener("keydown", onKey);
     window.scrollTo(0, 0);
-    typeLine();
+    show("");
+    boot(dock);
   }
 
   fetch(link.href)
