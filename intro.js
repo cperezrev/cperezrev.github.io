@@ -187,6 +187,7 @@
       document.removeEventListener("keydown", onKey);
       link.disabled = false;
       live.remove();
+      window.scrollTo({ top: 0, behavior: "smooth" });
       hidden.forEach(function (element) {
         element.classList.remove("intro-hidden");
       });
