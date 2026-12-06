@@ -9,6 +9,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 from html import escape
 from pathlib import Path
@@ -42,13 +43,13 @@ GALLERY_SIZES = (
 THEME_COLORS = {"light": "#f6f1e7", "dark": "#16150f"}
 
 
-# Hides the page until intro.js has taken over (or after 4 s, if it never does),
+# Hides the page until intro.js has taken over (or after 1.5 s, if it never does),
 # so the visitor never sees a flash of the finished page before the intro starts.
 INTRO_GUARD = (
     'try{if(!sessionStorage.getItem("intro-seen")'
     '&&!matchMedia("(prefers-reduced-motion: reduce)").matches)'
     'document.documentElement.classList.add("intro-pending")}catch(e){}'
-    'setTimeout(function(){document.documentElement.classList.remove("intro-pending")},4000)'
+    'setTimeout(function(){document.documentElement.classList.remove("intro-pending")},1500)'
 )
 
 
@@ -83,6 +84,66 @@ def picture(
     )
 
 
+OG_LOCALES = {"es": "es_ES", "ca": "ca_ES", "en": "en_GB"}
+
+
+def person_json_ld(content: Content) -> str:
+    """schema.org Person markup, so search engines tie the name to the site."""
+    data = {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": OWNER_NAME,
+        "url": SITE_URL,
+        "image": f"{SITE_URL}assets/og.jpg",
+        "jobTitle": "Software developer",
+        "description": content.description,
+        "sameAs": [GITHUB_URL],
+        "address": {"@type": "PostalAddress", "addressLocality": "València", "addressCountry": "ES"},
+    }
+    return json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
+
+
+def render_sitemap() -> str:
+    alternates = "".join(
+        f'<xhtml:link rel="alternate" hreflang="{code}" href="{SITE_URL}{LANGUAGE_PATHS[code]}"/>'
+        for code in LANGUAGE_ORDER
+    )
+    urls = "".join(
+        f"<url><loc>{SITE_URL}{LANGUAGE_PATHS[code]}</loc>{alternates}</url>" for code in LANGUAGE_ORDER
+    )
+    return (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
+        'xmlns:xhtml="http://www.w3.org/1999/xhtml">'
+        f"{urls}</urlset>\n"
+    )
+
+
+def render_robots() -> str:
+    return f"User-agent: *\nAllow: /\n\nSitemap: {SITE_URL}sitemap.xml\n"
+
+
+def render_404() -> str:
+    """Error page served by GitHub Pages for unknown URLs (absolute paths: any depth)."""
+    return (
+        '<!DOCTYPE html>\n<html lang="en"><head><meta charset="UTF-8">'
+        '<meta name="viewport" content="width=device-width, initial-scale=1">'
+        '<meta name="robots" content="noindex">'
+        "<title>404 · Carles Pérez Revert</title>"
+        '<link rel="stylesheet" href="/styles.css"></head><body><main>'
+        '<header class="hero"><p class="kicker">404</p><h1>Not found · No encontrada · No trobada</h1>'
+        '<nav class="links"><a href="/ca/">CA</a><a href="/">ES</a><a href="/en/">EN</a></nav>'
+        "</header></main></body></html>\n"
+    )
+
+
+EXTRA_FILES = {
+    "sitemap.xml": render_sitemap,
+    "robots.txt": render_robots,
+    "404.html": render_404,
+}
+
+
 def root_prefix(lang: str) -> str:
     """Relative path from a language's page back to the site root."""
     return "../" if LANGUAGE_PATHS[lang] else ""
@@ -109,8 +170,16 @@ def render_head(content: Content, root: str) -> str:
         f'<meta property="og:title" content="{escape(OWNER_NAME)}">'
         f'<meta property="og:description" content="{escape(content.description)}">'
         f'<meta property="og:url" content="{canonical}">'
+        f'<meta property="og:image" content="{SITE_URL}assets/og.jpg">'
+        '<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">'
+        f'<meta property="og:locale" content="{OG_LOCALES[lang]}">'
+        '<meta name="twitter:card" content="summary_large_image">'
+        f'<meta name="twitter:title" content="{escape(OWNER_NAME)}">'
+        f'<meta name="twitter:description" content="{escape(content.description)}">'
+        f'<meta name="twitter:image" content="{SITE_URL}assets/og.jpg">'
         f'<link rel="canonical" href="{canonical}">'
         f"{alternates}{theme}"
+        f'<script type="application/ld+json">{person_json_ld(content)}</script>'
         f'<link rel="icon" href="{root}assets/favicon.png">'
         f'<link rel="stylesheet" href="{root}intro.css">'
         f'<link rel="stylesheet" href="{root}styles.css">'
@@ -241,6 +310,9 @@ def build() -> None:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(render_page(lang), encoding="utf-8")
         print(f"wrote {path.relative_to(ROOT)}")
+    for name, render in EXTRA_FILES.items():
+        (ROOT / name).write_text(render(), encoding="utf-8")
+        print(f"wrote {name}")
 
 
 def check() -> int:
@@ -250,6 +322,11 @@ def check() -> int:
         for lang in CONTENT
         if not output_path(lang).exists()
         or output_path(lang).read_text(encoding="utf-8") != render_page(lang)
+    ]
+    stale += [
+        name
+        for name, render in EXTRA_FILES.items()
+        if not (ROOT / name).exists() or (ROOT / name).read_text(encoding="utf-8") != render()
     ]
     if stale:
         print("Out of date (run `python3 src/build.py`): " + ", ".join(stale), file=sys.stderr)

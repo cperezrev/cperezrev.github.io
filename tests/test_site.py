@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 
 import build  # noqa: E402  (needs the sys.path entry above)
-from content import CONTENT, LANGUAGE_ORDER, LANGUAGE_PATHS  # noqa: E402
+from content import CONTENT, LANGUAGE_ORDER, LANGUAGE_PATHS, SITE_URL  # noqa: E402
 
 
 class _PageParser(HTMLParser):
@@ -97,6 +97,27 @@ class GeneratedPageTests(unittest.TestCase):
         for lang in CONTENT:
             html = build.output_path(lang).read_text(encoding="utf-8")
             self.assertIsNone(re.search(r"\{[a-z_]+\}", html), f"template placeholder in {lang}")
+
+
+class SeoFilesTests(unittest.TestCase):
+    def test_sitemap_lists_every_language(self) -> None:
+        sitemap = (ROOT / "sitemap.xml").read_text(encoding="utf-8")
+        for lang in LANGUAGE_ORDER:
+            self.assertIn(f"<loc>{SITE_URL}{LANGUAGE_PATHS[lang]}</loc>", sitemap)
+
+    def test_robots_points_to_sitemap(self) -> None:
+        self.assertIn(f"Sitemap: {SITE_URL}sitemap.xml", (ROOT / "robots.txt").read_text(encoding="utf-8"))
+
+    def test_social_card_exists_and_is_referenced(self) -> None:
+        self.assertTrue((ROOT / "assets" / "og.jpg").exists())
+        for lang in LANGUAGE_ORDER:
+            html = build.render_page(lang)
+            self.assertIn(f'property="og:image" content="{SITE_URL}assets/og.jpg"', html)
+            self.assertIn('name="twitter:card"', html)
+            self.assertIn("application/ld+json", html)
+
+    def test_404_page_exists(self) -> None:
+        self.assertTrue((ROOT / "404.html").exists())
 
 
 if __name__ == "__main__":
