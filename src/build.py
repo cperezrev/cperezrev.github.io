@@ -139,7 +139,25 @@ def render_404() -> str:
     )
 
 
+def render_manifest() -> str:
+    icons = [
+        {"src": "/assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
+        {"src": "/assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"},
+    ]
+    data = {
+        "name": OWNER_NAME,
+        "short_name": "Carles",
+        "start_url": "/",
+        "display": "browser",
+        "background_color": THEME_COLORS["light"],
+        "theme_color": THEME_COLORS["light"],
+        "icons": icons,
+    }
+    return json.dumps(data, ensure_ascii=False, indent=2) + "\n"
+
+
 EXTRA_FILES = {
+    "manifest.webmanifest": render_manifest,
     "sitemap.xml": render_sitemap,
     "robots.txt": render_robots,
     "404.html": render_404,
@@ -186,7 +204,10 @@ def render_head(content: Content, root: str) -> str:
         f'<link rel="canonical" href="{canonical}">'
         f"{alternates}{theme}"
         f'<script type="application/ld+json">{person_json_ld(content)}</script>'
-        f'<link rel="icon" href="{root}assets/favicon.png">'
+        f'<link rel="icon" href="{root}assets/favicon.ico" sizes="48x48">'
+        f'<link rel="icon" href="{root}assets/favicon-192.png" type="image/png" sizes="192x192">'
+        f'<link rel="apple-touch-icon" href="{root}assets/apple-touch-icon.png">'
+        f'<link rel="manifest" href="{root}manifest.webmanifest">'
         f'<link rel="stylesheet" href="{root}intro.css">'
         f'<link rel="stylesheet" href="{root}styles.css">'
         f"<script>{INTRO_GUARD}</script>"

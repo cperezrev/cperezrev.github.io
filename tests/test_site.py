@@ -116,6 +116,16 @@ class SeoFilesTests(unittest.TestCase):
             self.assertIn('name="twitter:card"', html)
             self.assertIn("application/ld+json", html)
 
+    def test_favicon_pack_exists_and_is_linked(self) -> None:
+        names = ["favicon.ico", "favicon-192.png", "apple-touch-icon.png", "icon-192.png", "icon-512.png"]
+        for name in names:
+            self.assertTrue((ROOT / "assets" / name).exists(), name)
+        for lang in LANGUAGE_ORDER:
+            html = build.render_page(lang)
+            self.assertIn("assets/favicon.ico", html)
+            self.assertIn("apple-touch-icon.png", html)
+            self.assertIn("manifest.webmanifest", html)
+
     def test_404_page_exists(self) -> None:
         self.assertTrue((ROOT / "404.html").exists())
 
