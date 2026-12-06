@@ -45,6 +45,8 @@ Preview locally by opening `index.html`, or with `python3 -m http.server`.
 an outline of the Iberian bronze statuette known as the *Guerrer de Moixent* (the
 author's home town). The outline was traced from a photograph on Wikimedia Commons
 (*Guerrer Moixent Bastida.jpg*, CC BY-SA 4.0); only the silhouette is used.
+`src/vectorize.py` (a dev tool needing `potracer`, `numpy` and `pillow`) traces the same
+mask into `assets/favicon.svg`.
 
 ## CI
 

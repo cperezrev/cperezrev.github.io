@@ -204,6 +204,7 @@ def render_head(content: Content, root: str) -> str:
         f'<link rel="canonical" href="{canonical}">'
         f"{alternates}{theme}"
         f'<script type="application/ld+json">{person_json_ld(content)}</script>'
+        f'<link rel="icon" href="{root}assets/favicon.svg" type="image/svg+xml" sizes="any">'
         f'<link rel="icon" href="{root}assets/favicon.ico" sizes="48x48">'
         f'<link rel="icon" href="{root}assets/favicon-192.png" type="image/png" sizes="192x192">'
         f'<link rel="apple-touch-icon" href="{root}assets/apple-touch-icon.png">'
