@@ -42,6 +42,16 @@ GALLERY_SIZES = (
 THEME_COLORS = {"light": "#f6f1e7", "dark": "#16150f"}
 
 
+# Hides the page until intro.js has taken over (or after 4 s, if it never does),
+# so the visitor never sees a flash of the finished page before the intro starts.
+INTRO_GUARD = (
+    'try{if(!sessionStorage.getItem("intro-seen")'
+    '&&!matchMedia("(prefers-reduced-motion: reduce)").matches)'
+    'document.documentElement.classList.add("intro-pending")}catch(e){}'
+    'setTimeout(function(){document.documentElement.classList.remove("intro-pending")},4000)'
+)
+
+
 def picture(
     spec: ImageSpec,
     alt: str,
@@ -102,7 +112,10 @@ def render_head(content: Content, root: str) -> str:
         f'<link rel="canonical" href="{canonical}">'
         f"{alternates}{theme}"
         f'<link rel="icon" href="{root}assets/favicon.png">'
+        f'<link rel="stylesheet" href="{root}intro.css">'
         f'<link rel="stylesheet" href="{root}styles.css">'
+        f"<script>{INTRO_GUARD}</script>"
+        f'<script src="{root}intro.js" defer></script>'
     )
 
 

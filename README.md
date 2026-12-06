@@ -2,7 +2,7 @@
 
 Personal website of Carles Pérez Revert, published with GitHub Pages at
 <https://cperezrev.dev/>. It is a small static site in three languages
-(Spanish at the root, Catalan in `/ca/`, English in `/en/`) with no JavaScript.
+(Spanish at the root, Catalan in `/ca/`, English in `/en/`) with one small progressive-enhancement script (`intro.js`, the typed-CSS intro on the home pages).
 
 ## How it works
 
