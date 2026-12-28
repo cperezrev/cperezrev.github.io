@@ -121,7 +121,7 @@ ES = Content(
         Project("Mando TV", "Web app para controlar la tele desde el iPhone: pantalla táctil por scrcpy y modo mando cuando la imagen sale en negro.", "Python · WebSocket"),
         Project("Bots de Telegram y WhatsApp", "Asistentes que responden en grupos y chats, con memoria propia, citas y stickers a partir de la biblioteca del grupo.", "Python · systemd"),
     ),
-    thesis=Thesis("TFG: app Android", "Matrícula de Honor en el trabajo de fin de grado de Ingeniería Informática (UPV).", "Código", "Memoria"),
+    thesis=Thesis("Control de asistencia por huella", "Sistema electrónico de bajo coste con app Android. Matrícula de Honor en el trabajo de fin de grado de Ingeniería Informática (UPV).", "Código", "Memoria"),
     home_heading="El taller",
     home_subtitle="Un PC siempre encendido que hace de nube y trabaja mientras duermo.",
     shifts=(
@@ -180,7 +180,7 @@ CA = Content(
         Project("Mando TV", "Web app per a controlar la tele des de l'iPhone: pantalla tàctil per scrcpy i mode comandament quan la imatge ix en negre.", "Python · WebSocket"),
         Project("Bots de Telegram i WhatsApp", "Assistents que responen en grups i xats, amb memòria pròpia, cites i stickers a partir de la biblioteca del grup.", "Python · systemd"),
     ),
-    thesis=Thesis("TFG: app Android", "Matrícula d'Honor al treball de fi de grau d'Enginyeria Informàtica (UPV).", "Codi", "Memòria"),
+    thesis=Thesis("Control d'assistència per empremta", "Sistema electrònic de baix cost amb app Android. Matrícula d'Honor al treball de fi de grau d'Enginyeria Informàtica (UPV).", "Codi", "Memòria"),
     home_heading="El taller",
     home_subtitle="Un PC sempre encés que fa de núvol i treballa mentre dorm.",
     shifts=(
@@ -239,7 +239,7 @@ EN = Content(
         Project("Mando TV", "Web app to control my TV from an iPhone: touch screen over scrcpy, and a remote mode when the picture goes black.", "Python · WebSocket"),
         Project("Telegram and WhatsApp bots", "Assistants that answer in groups and chats, with their own memory, quoted replies and stickers built from the group's library.", "Python · systemd"),
     ),
-    thesis=Thesis("Thesis: Android app", "Top mark (Matrícula de Honor) on my Computer Science degree thesis (UPV).", "Code", "Thesis"),
+    thesis=Thesis("Fingerprint attendance system", "Low-cost electronic system with an Android app. Top mark (Matrícula de Honor) on my Computer Science degree thesis (UPV).", "Code", "Thesis"),
     home_heading="The workshop",
     home_subtitle="An always-on PC that acts as my cloud and works while I sleep.",
     shifts=(

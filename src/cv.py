@@ -16,17 +16,20 @@ from pathlib import Path
 from build import ROOT, cv_filename
 from content import CONTENT, GITHUB_URL, LINKEDIN_URL, OWNER_NAME, SITE_URL, Content
 
-CSS = """
-@page { size: A4; margin: 16mm 18mm; }
-body { font: 10.5pt/1.45 Georgia, "DejaVu Serif", serif; color: #1b1a17; margin: 0; }
-h1 { font-size: 24pt; margin: 0; }
-.sub { color: #c2410c; margin: 2pt 0 4pt; font-size: 11.5pt; }
-.contact { font-size: 9pt; color: #6b665b; margin-bottom: 10pt; }
-h2 { font-size: 11pt; text-transform: uppercase; letter-spacing: .08em; color: #c2410c;
-     border-bottom: 1px solid #ddd5c4; padding-bottom: 2pt; margin: 14pt 0 6pt; }
-.row { display: flex; gap: 12pt; margin-bottom: 6pt; page-break-inside: avoid; }
-.when { flex: 0 0 62pt; color: #6b665b; font-size: 9.5pt; }
-p { margin: 0 0 4pt; }
+FONT = ROOT / "assets" / "fonts" / "figtree-latin.woff2"
+
+# Same font and plum as the site, on white paper.
+CSS = f"""
+@font-face {{ font-family: Figtree; src: url("{FONT.as_uri()}"); font-weight: 300 900; }}
+@page {{ size: A4; margin: 16mm 18mm; }}
+body {{ font: 10.5pt/1.45 Figtree, sans-serif; color: #2a1b3d; margin: 0; }}
+h1 {{ font-size: 26pt; font-weight: 800; letter-spacing: -.03em; line-height: 1.1; margin: 0; }}
+.sub {{ color: #6a4458; margin: 2pt 0 4pt; font-size: 11.5pt; }}
+.contact {{ font-size: 9pt; color: #6a4458; margin-bottom: 10pt; }}
+h2 {{ font-size: 15pt; font-weight: 800; letter-spacing: -.02em; margin: 16pt 0 6pt; }}
+.row {{ display: flex; gap: 12pt; margin-bottom: 6pt; page-break-inside: avoid; }}
+.when {{ flex: 0 0 66pt; color: #6a4458; font-size: 9.5pt; }}
+p {{ margin: 0 0 4pt; }}
 """
 
 
