@@ -2,7 +2,8 @@
 
 Personal website of Carles Pérez Revert, published with GitHub Pages at
 <https://cperezrev.dev/>. It is a small static site in three languages
-(Spanish at the root, Catalan in `/ca/`, English in `/en/`) with one small progressive-enhancement script (`shift.js`, the time dial).
+(Spanish at the root, Catalan in `/ca/`, English in `/en/`) with two small progressive-enhancement scripts
+(`shift.js`, the time dial, and `scroll.js`, the docking header and the back-to-top button).
 
 ## How it works
 
@@ -19,6 +20,7 @@ src/
   images.py       crops and exports images from originals/ into assets/
 styles.css        hand-written CSS (four phases of light, no framework)
 shift.js          the time dial: light of the page and task on duty
+scroll.js         the face and name that dock at the top, and the back-to-top button
 tests/            standard-library tests for the generated pages
 ```
 
@@ -64,6 +66,10 @@ On every push: tests and a check that the generated pages are current, a link ch
   visitors who prefer dark colours. Times in `content.py` mirror the real systemd timers,
   rounded to 10 minutes. Without JavaScript the schedule is a plain list; with
   `prefers-reduced-motion` the light changes without fading.
+- **Docking header:** the face and the `<h1>` are the real elements, not copies. They stick
+  with `position: sticky` and `scroll.js` only shrinks them, tied to the scroll position.
+  Without JavaScript they scroll away; with `prefers-reduced-motion` they appear in the bar
+  without travelling.
 - **Font:** Figtree (variable, latin subset, 20 KB), self-hosted under the SIL OFL.
 - **Responsive images:** every photo is exported in several widths as WebP with a
   JPEG fallback, served through `<picture>` with `srcset`/`sizes`. Intrinsic

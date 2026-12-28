@@ -82,6 +82,7 @@ class Content:
     lead: str
     origin: str
     skip_label: str
+    top_label: str
     contact_label: str
     cv_label: str
     experience_label: str
@@ -124,6 +125,7 @@ ES = Content(
     lead="Desde 2020 construyo y mantengo productos SaaS y software a medida en Display None Studio: Angular, NestJS y MySQL, de la interfaz al despliegue. Y en casa, si algo se repite más de dos veces, acabo escribiendo un script que lo haga por mí.",
     origin="Nacido y criado en Moixent; ahora vivo en València.",
     skip_label="Saltar al contenido",
+    top_label="Volver arriba",
     contact_label="Correo",
     cv_label="CV",
     experience_label="Experiencia",
@@ -193,6 +195,7 @@ CA = Content(
     lead="Des de 2020 construïsc i mantinc productes SaaS i programari a mida en Display None Studio: Angular, NestJS i MySQL, de la interfície al desplegament. I a casa, si alguna cosa es repeteix més de dues vegades, acabe escrivint un script que ho faça per mi.",
     origin="Nascut i criat a Moixent; ara visc a València.",
     skip_label="Saltar al contingut",
+    top_label="Tornar a dalt",
     contact_label="Correu",
     cv_label="CV",
     experience_label="Experiència",
@@ -262,6 +265,7 @@ EN = Content(
     lead="Since 2020 I've been building and maintaining SaaS products and custom software at Display None Studio: Angular, NestJS and MySQL, from interface to deployment. And at home, if something happens more than twice, I end up writing a script to do it for me.",
     origin="Born and raised in Moixent; now living in València.",
     skip_label="Skip to content",
+    top_label="Back to top",
     contact_label="Email",
     cv_label="Résumé (in Spanish)",
     experience_label="Experience",

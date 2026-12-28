@@ -395,6 +395,137 @@ figcaption {
   }
 }
 
+/* ---- Docking header ----------------------------------------------------- */
+/* The face and the name stick by their bottom edge, centred in the bar. scroll.js reads
+   the docked sizes from here and shrinks them on the way. */
+:root:has(.home) {
+  scroll-padding-top: var(--bar);
+}
+
+:root {
+  --bar: 3.5rem;
+}
+
+.home {
+  --face: 4.5rem;
+  --name: clamp(1.75rem, 9.9vw, 2.4rem);
+  --face-docked: 2.25rem;
+  --name-docked: 1.25rem;
+  --dock-gap: 0.75rem;
+  position: relative;
+  padding-top: 1.5rem;
+}
+
+.home > .lang {
+  right: var(--gutter);
+}
+
+.home > picture {
+  display: block;
+  width: var(--face);
+  height: var(--face);
+}
+
+.home > h1 {
+  width: fit-content;
+  margin-top: 1rem;
+  font-size: var(--name);
+  white-space: nowrap; /* docks as one line */
+}
+
+.bar {
+  display: none;
+  position: fixed;
+  z-index: 1;
+  inset: 0 0 auto;
+  height: var(--bar);
+  border-bottom: 1px solid color-mix(in srgb, var(--ink) 18%, transparent);
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.js .bar {
+  display: block;
+}
+
+.js .home > picture,
+.js .home > h1 {
+  position: sticky;
+  z-index: 2;
+  transform-origin: 0 100%;
+}
+
+.js .home > picture {
+  top: calc((var(--bar) + var(--face-docked)) / 2 - var(--face));
+}
+
+.js .home > h1 {
+  top: calc((var(--bar) + var(--name-docked)) / 2 - var(--name));
+}
+
+/* ---- Back to top -------------------------------------------------------- */
+/* Above the dial on small screens. The ring keeps it visible over inverted blocks. */
+.to-top {
+  display: none;
+  position: fixed;
+  z-index: 2;
+  right: 1rem;
+  bottom: calc(4.75rem + env(safe-area-inset-bottom));
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: var(--ink);
+  box-shadow: 0 0 0 3px var(--bg);
+  color: var(--bg);
+  opacity: 0;
+  visibility: hidden;
+}
+
+.js .to-top {
+  display: grid;
+}
+
+.project .to-top {
+  bottom: calc(1.25rem + env(safe-area-inset-bottom));
+}
+
+.to-top--shown {
+  opacity: 1;
+  visibility: visible;
+}
+
+.to-top svg {
+  width: 1.5rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .to-top {
+    transform: translateY(0.75rem);
+    transition: opacity 0.3s, transform 0.3s ease-out, visibility 0.3s;
+  }
+
+  .to-top--shown {
+    transform: none;
+  }
+
+  .to-top svg {
+    transition: transform 0.2s ease-out;
+  }
+
+  .to-top:hover svg {
+    transform: translateY(-2px);
+  }
+}
+
 /* ---- Hero --------------------------------------------------------------- */
 .hero {
   position: relative;
@@ -419,16 +550,9 @@ figcaption {
   text-decoration-thickness: 0.15em;
 }
 
-.hero__name {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 1rem 1.5rem;
-}
-
 .avatar {
-  width: 4.5rem;
-  height: 4.5rem;
+  width: 100%;
+  height: 100%;
   border-radius: 50%;
   object-fit: cover;
 }
@@ -745,13 +869,28 @@ footer {
     align-items: center;
   }
 
-  .avatar {
-    width: 6rem;
-    height: 6rem;
+  .hero,
+  .home {
+    padding-top: 5rem;
   }
 
-  .hero {
-    padding-top: 5rem;
+  /* The name goes beside the face, centred on it together with the role below. */
+  .home {
+    --face: 6rem;
+    --name: clamp(2.4rem, 6vw, 4.5rem);
+    --beside: calc(var(--face) + 1.5rem);
+  }
+
+  .home > h1 {
+    margin: calc((var(--face) + var(--name) + 2.15rem) / -2) 0 0 var(--beside);
+  }
+
+  .home > .role {
+    margin-left: var(--beside);
+  }
+
+  .home > .lead {
+    margin-top: 2rem;
   }
 
   .split {
@@ -809,6 +948,16 @@ footer {
 @media (min-width: 64rem) {
   :root {
     --gutter: 2.5rem;
+  }
+
+  .bar {
+    left: var(--dial);
+  }
+
+  .to-top,
+  .project .to-top {
+    right: 1.5rem;
+    bottom: 1.5rem;
   }
 
   .shots--phone:has(figure:nth-child(4)) {

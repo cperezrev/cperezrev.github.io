@@ -242,7 +242,7 @@ def render_head(content: Content, root: str, page: ProjectPage | None = None) ->
         f"<script>{PHASE_SCRIPT}</script>"
         f'<link rel="preload" href="{root}assets/fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin>'
         f'<link rel="stylesheet" href="{root}styles.css">'
-        f"{dial}"
+        f'{dial}<script src="{root}scroll.js" defer></script>'
     )
 
 
@@ -275,13 +275,25 @@ def render_dial(content: Content) -> str:
     )
 
 
+def render_to_top(content: Content) -> str:
+    label = escape(content.top_label)
+    return (
+        f'<a class="to-top" href="#top" aria-label="{label}" title="{label}">'
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5M5 11.5 12 4.5l7 7"/></svg></a>'
+    )
+
+
 def render_hero(content: Content, root: str) -> str:
+    """The start of the home page.
+
+    The face and the name are direct children of <main>, because `position: sticky` only
+    lasts as long as the parent does (see scroll.js).
+    """
     avatar = picture(AVATAR, OWNER_NAME, AVATAR_SIZES, root, css_class="avatar", eager=True)
     return (
-        '<header class="hero">'
         f"{render_language_switcher(content.lang, root)}"
-        f'<div class="hero__name">{avatar}<div><h1>{escape(OWNER_NAME)}</h1>'
-        f'<p class="role">{escape(content.kicker)}</p></div></div>'
+        f"{avatar}<h1>{escape(OWNER_NAME)}</h1>"
+        f'<p class="role">{escape(content.kicker)}</p>'
         f'<p class="lead">{escape(content.lead)}</p>'
         '<nav class="links">'
         f'<a href="mailto:{EMAIL}">{escape(content.contact_label)}</a>'
@@ -293,7 +305,7 @@ def render_hero(content: Content, root: str) -> str:
         f'<div class="clock" data-idle="{escape(content.idle_text)}" data-next="{escape(content.next_label)}">'
         '<p class="clock__time" id="clock" aria-hidden="true">05:10</p>'
         '<div class="clock__status"><p id="doing"></p><p id="next"></p>'
-        f'<p class="clock__hint">{escape(content.dial_hint)}</p></div></div></header>'
+        f'<p class="clock__hint">{escape(content.dial_hint)}</p></div></div>'
     )
 
 
@@ -429,10 +441,11 @@ def render_project_page(lang: str, page: ProjectPage) -> str:
         f'<section class="split"><h2>{escape(labels.inside)}</h2><ul class="facts prose">{facts}</ul></section>'
         f'<section class="split"><h2>{escape(labels.more)}</h2><ul class="more">{others}</ul></section></main>'
         f'<footer><p>© {COPYRIGHT_YEAR} {escape(OWNER_NAME)} · <a href="mailto:{EMAIL}">{EMAIL}</a></p></footer>'
+        f"{render_to_top(content)}"
     )
     return (
         f'<!DOCTYPE html>\n<html lang="{lang}"><head>{render_head(content, root, page)}</head>'
-        f'<body class="project">{body}</body></html>\n'
+        f'<body id="top" class="project">{body}</body></html>\n'
     )
 
 
@@ -443,7 +456,7 @@ def render_page(lang: str) -> str:
     body = (
         f'<a class="skip" href="#experience">{escape(content.skip_label)}</a>'
         f"{render_dial(content)}"
-        "<main>"
+        '<div class="bar" aria-hidden="true"></div><main class="home">'
         f"{render_hero(content, root)}"
         f"{render_experience(content)}"
         f"{render_projects(content)}"
@@ -451,9 +464,9 @@ def render_page(lang: str) -> str:
         f"{render_football(content, root)}"
         f"{render_cat(content, root)}"
         "</main>"
-        f'<footer><p>© {COPYRIGHT_YEAR} {escape(OWNER_NAME)}</p></footer>'
+        f"<footer><p>© {COPYRIGHT_YEAR} {escape(OWNER_NAME)}</p></footer>{render_to_top(content)}"
     )
-    return f'<!DOCTYPE html>\n<html lang="{lang}"><head>{render_head(content, root)}</head><body>{body}</body></html>\n'
+    return f'<!DOCTYPE html>\n<html lang="{lang}"><head>{render_head(content, root)}</head><body id="top">{body}</body></html>\n'
 
 
 def output_path(lang: str) -> Path:

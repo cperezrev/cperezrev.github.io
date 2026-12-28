@@ -170,6 +170,20 @@ class NightShiftTests(unittest.TestCase):
             self.assertNotRegex(html, r'<script[^>]+src="https?:|rel="(?:stylesheet|preload)" href="https?:')
 
 
+class ScrollTests(unittest.TestCase):
+    def test_every_page_has_a_way_back_to_the_top(self) -> None:
+        for path, (lang, html) in build.all_pages().items():
+            with self.subTest(page=path):
+                self.assertIn(f'class="to-top" href="#top" aria-label="{CONTENT[lang].top_label}"', html)
+                self.assertRegex(html, r'<script src="(?:\.\./)*scroll\.js" defer>')
+
+    def test_face_and_name_stick_for_the_whole_home_page(self) -> None:
+        """Sticky ends with the parent, so both must be direct children of <main>."""
+        for lang in CONTENT:
+            html = build.render_page(lang)
+            self.assertRegex(html, r'<main class="home"><nav class="lang".*?</nav><picture>.*?</picture><h1>')
+
+
 class SeoFilesTests(unittest.TestCase):
     def test_sitemap_lists_every_language(self) -> None:
         sitemap = (ROOT / "sitemap.xml").read_text(encoding="utf-8")
