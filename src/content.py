@@ -47,6 +47,15 @@ class Card:
 
 
 @dataclass(frozen=True)
+class Shift:
+    """A scheduled task on the home PC. ``time`` is València time, rounded to 10 minutes."""
+
+    time: str
+    title: str
+    text: str
+
+
+@dataclass(frozen=True)
 class Job:
     period: str
     organisation: str
@@ -71,7 +80,15 @@ class Content:
     thesis: Thesis
     home_heading: str
     home_subtitle: str
-    home_cards: tuple[Card, ...]
+    shifts: tuple[Shift, ...]
+    always_heading: str
+    always: tuple[Card, ...]
+    rule: Card
+    dial_label: str
+    dial_hint: str
+    now_label: str
+    idle_text: str
+    next_label: str
     football_heading: str
     football_text: str
     cuenca_action_alt: str
@@ -107,13 +124,25 @@ ES = Content(
     thesis=Thesis("TFG: app Android", "Matrícula de Honor en el trabajo de fin de grado de Ingeniería Informática (UPV).", "Código", "Memoria"),
     home_heading="El taller",
     home_subtitle="Un PC siempre encendido que hace de nube y trabaja mientras duermo.",
-    home_cards=(
-        Card("Gimnasio", "Reserva sola las clases a las que quiero ir, para no tener que acordarme."),
-        Card("Precios", "Un script vigila cada mañana lo que quiero comprar y avisa por Telegram."),
-        Card("Red", "Detecta cortes de Internet y distingue los reales de los falsos."),
-        Card("Gasolina", "Compara el precio del GLP por ruta con la API del Ministerio."),
-        Card("Cero IA cuando sobra", "Lo que se repite va en un script con un timer, no en una conversación."),
+    shifts=(
+        Shift("04:20", "Stickers", "Pone al día la biblioteca de stickers que usan los bots."),
+        Shift("05:10", "Copia de seguridad", "Guarda la base de datos de Zapeo y comprueba que la copia sirve."),
+        Shift("05:40", "Zapeo", "Si el código ha cambiado, publica la versión nueva de la app para la tele."),
+        Shift("10:30", "Precios", "Mira cuánto cuesta lo que quiero comprar y me avisa por Telegram."),
+        Shift("16:20", "Stickers, segunda vuelta", "Repasa la biblioteca otra vez, por si el grupo ha estado activo."),
     ),
+    always_heading="A cualquier hora",
+    always=(
+        Card("Red", "Detecta cortes de Internet y distingue los reales de los falsos."),
+        Card("Gimnasio", "Reserva las clases a las que quiero ir, para no tener que acordarme."),
+        Card("Gasolina", "Compara el precio del GLP por ruta con la API del Ministerio."),
+    ),
+    rule=Card("Cero IA cuando sobra", "Lo que se repite va en un script con un timer, no en una conversación."),
+    dial_label="Hora del día",
+    dial_hint="Mueve la hora y mira qué hace mi PC.",
+    now_label="Ahora",
+    idle_text="Nada programado: vigila la red y contesta mensajes.",
+    next_label="Lo siguiente",
     football_heading="Fuera del código",
     football_text="Me gusta el deporte, y el que más, el fútbol: juego en el CD Cuenca Mestallistes 1925. Entre 2018 y 2021 entrené fútbol base en Moixent: me gusta enseñar el juego a los críos y que cada uno mejore a su ritmo. El siguiente paso es sacarme el título UEFA C. También fui a clases de vóley playa. De pequeño jugué al ajedrez y algún día me gustaría retomarlo.",
     cuenca_action_alt="Jugando con el CD Cuenca Mestallistes 1925",
@@ -154,13 +183,25 @@ CA = Content(
     thesis=Thesis("TFG: app Android", "Matrícula d'Honor al treball de fi de grau d'Enginyeria Informàtica (UPV).", "Codi", "Memòria"),
     home_heading="El taller",
     home_subtitle="Un PC sempre encés que fa de núvol i treballa mentre dorm.",
-    home_cards=(
-        Card("Gimnàs", "Reserva soles les classes a què vull anar, per no haver de recordar-ho."),
-        Card("Preus", "Un script vigila cada matí el que vull comprar i avisa per Telegram."),
-        Card("Xarxa", "Detecta talls d'Internet i distingeix els reals dels falsos."),
-        Card("Gasolina", "Compara el preu del GLP per ruta amb l'API del Ministeri."),
-        Card("Zero IA quan sobra", "El que es repeteix va en un script amb un timer, no en una conversa."),
+    shifts=(
+        Shift("04:20", "Stickers", "Posa al dia la biblioteca de stickers que usen els bots."),
+        Shift("05:10", "Còpia de seguretat", "Guarda la base de dades de Zapeo i comprova que la còpia serveix."),
+        Shift("05:40", "Zapeo", "Si el codi ha canviat, publica la versió nova de l'app per a la tele."),
+        Shift("10:30", "Preus", "Mira quant costa el que vull comprar i m'avisa per Telegram."),
+        Shift("16:20", "Stickers, segona volta", "Repassa la biblioteca una altra vegada, per si el grup ha estat actiu."),
     ),
+    always_heading="A qualsevol hora",
+    always=(
+        Card("Xarxa", "Detecta talls d'Internet i distingeix els reals dels falsos."),
+        Card("Gimnàs", "Reserva les classes a què vull anar, per no haver de recordar-ho."),
+        Card("Gasolina", "Compara el preu del GLP per ruta amb l'API del Ministeri."),
+    ),
+    rule=Card("Zero IA quan sobra", "El que es repeteix va en un script amb un timer, no en una conversa."),
+    dial_label="Hora del dia",
+    dial_hint="Mou l'hora i mira què fa el meu PC.",
+    now_label="Ara",
+    idle_text="Res programat: vigila la xarxa i contesta missatges.",
+    next_label="El següent",
     football_heading="Fora del codi",
     football_text="M'agrada l'esport, i el que més, el futbol: jugue al CD Cuenca Mestallistes 1925. Entre 2018 i 2021 vaig entrenar futbol base a Moixent: m'agrada ensenyar el joc als xiquets i que cadascun millore al seu ritme. El següent pas és traure'm el títol UEFA C. També he anat a classes de vòlei platja. De xicotet jugava als escacs i algun dia m'agradaria tornar-hi.",
     cuenca_action_alt="Jugant amb el CD Cuenca Mestallistes 1925",
@@ -201,13 +242,25 @@ EN = Content(
     thesis=Thesis("Thesis: Android app", "Top mark (Matrícula de Honor) on my Computer Science degree thesis (UPV).", "Code", "Thesis"),
     home_heading="The workshop",
     home_subtitle="An always-on PC that acts as my cloud and works while I sleep.",
-    home_cards=(
-        Card("Gym", "Books the classes I want by itself, so I never have to remember."),
-        Card("Prices", "A script checks what I want to buy every morning and pings me on Telegram."),
-        Card("Network", "Detects Internet outages and tells real ones from false alarms."),
-        Card("Fuel", "Compares LPG prices along my route using the Ministry's API."),
-        Card("No AI when it's overkill", "Anything that repeats goes in a script with a timer, not in a conversation."),
+    shifts=(
+        Shift("04:20", "Stickers", "Refreshes the sticker library the bots use."),
+        Shift("05:10", "Backup", "Saves the Zapeo database and checks that the copy works."),
+        Shift("05:40", "Zapeo", "If the code has changed, publishes the new version of the TV app."),
+        Shift("10:30", "Prices", "Checks the price of what I want to buy and pings me on Telegram."),
+        Shift("16:20", "Stickers, second round", "Goes over the library again, in case the group has been busy."),
     ),
+    always_heading="At any time",
+    always=(
+        Card("Network", "Detects Internet outages and tells real ones from false alarms."),
+        Card("Gym", "Books the classes I want, so I never have to remember."),
+        Card("Fuel", "Compares LPG prices along my route using the Ministry's API."),
+    ),
+    rule=Card("No AI when it's overkill", "Anything that repeats goes in a script with a timer, not in a conversation."),
+    dial_label="Time of day",
+    dial_hint="Move the time and see what my PC is doing.",
+    now_label="Now",
+    idle_text="Nothing scheduled: watching the network and answering messages.",
+    next_label="Up next",
     football_heading="Beyond code",
     football_text="I love sport, football above all: I play for CD Cuenca Mestallistes 1925. From 2018 to 2021 I coached youth football in Moixent: I enjoy teaching the game to kids and helping each one improve at their own pace. Next step: earning my UEFA C licence. I've also taken beach volleyball classes. As a kid I played chess, and I'd like to pick it up again someday.",
     cuenca_action_alt="Playing for CD Cuenca Mestallistes 1925",

@@ -8,7 +8,22 @@
     }
   },
   "urls": [
-    "http://localhost:8000/",
+    {
+      "url": "http://localhost:8000/?night",
+      "actions": ["set field #time to 310"]
+    },
+    {
+      "url": "http://localhost:8000/?dawn",
+      "actions": ["set field #time to 450"]
+    },
+    {
+      "url": "http://localhost:8000/?day",
+      "actions": ["set field #time to 630"]
+    },
+    {
+      "url": "http://localhost:8000/?dusk",
+      "actions": ["set field #time to 1140"]
+    },
     "http://localhost:8000/ca/",
     "http://localhost:8000/en/",
     "http://localhost:8000/404.html"

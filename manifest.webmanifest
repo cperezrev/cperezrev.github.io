@@ -3,8 +3,8 @@
   "short_name": "Carles",
   "start_url": "/",
   "display": "browser",
-  "background_color": "#f6f1e7",
-  "theme_color": "#f6f1e7",
+  "background_color": "#ffe9a8",
+  "theme_color": "#ffe9a8",
   "icons": [
     {
       "src": "/assets/icon-192.png",

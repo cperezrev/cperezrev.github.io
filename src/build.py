@@ -33,23 +33,22 @@ from image_specs import AVATAR, CAT, CUENCA, KNEELING, TEAM, ImageSpec
 ROOT = Path(__file__).resolve().parent.parent
 
 # `sizes` hints: they must match the CSS layout so the browser picks the right file.
-AVATAR_SIZES = "120px"
-CAT_SIZES = "224px"
-GALLERY_SIZES = (
-    "(max-width: 43.99rem) calc(100vw - 3rem), "
-    "(max-width: 46rem) calc((100vw - 3.75rem) / 2), "
-    "338px"
-)
-THEME_COLORS = {"light": "#f6f1e7", "dark": "#16150f"}
+AVATAR_SIZES = "96px"
+CAT_SIZES = "(max-width: 47.99rem) calc(100vw - 3rem), 352px"
+KICK_SIZES = "(max-width: 63.99rem) calc(100vw - 3rem), 640px"
+GALLERY_SIZES = "(max-width: 47.99rem) calc(100vw - 3rem), 400px"
+# Same values as the day and night phases in styles.css.
+THEME_COLORS = {"light": "#ffe9a8", "dark": "#2a1b3d"}
 
 
-# Hides the page until intro.js has taken over (or after 1.5 s, if it never does),
-# so the visitor never sees a flash of the finished page before the intro starts.
-INTRO_GUARD = (
-    'try{if(!sessionStorage.getItem("intro-seen")'
-    '&&!matchMedia("(prefers-reduced-motion: reduce)").matches)'
-    'document.documentElement.classList.add("intro-pending")}catch(e){}'
-    'setTimeout(function(){document.documentElement.classList.remove("intro-pending")},1500)'
+# Runs before the first paint, so the page never flashes the wrong light. It opens at the
+# current time in València; visitors who prefer dark colours start in the night shift.
+# `phaseOf` is shared with shift.js.
+PHASE_SCRIPT = (
+    "function phaseOf(m){return m<390||m>=1260?'night':m<600?'dawn':m<1080?'day':'dusk'}"
+    "(function(d){var t=new Date().toLocaleTimeString('en-GB',{timeZone:'Europe/Madrid'}).split(':'),"
+    "m=matchMedia('(prefers-color-scheme: dark)').matches?310:t[0]%24*60+ +t[1];"
+    "d.className='js';d.dataset.minute=m;d.dataset.phase=phaseOf(m)})(document.documentElement)"
 )
 
 
@@ -133,7 +132,7 @@ def render_404() -> str:
         '<meta name="robots" content="noindex">'
         "<title>404 · Carles Pérez Revert</title>"
         '<link rel="stylesheet" href="/styles.css"></head><body><main>'
-        '<header class="hero"><p class="kicker">404</p><h1>Not found · No encontrada · No trobada</h1>'
+        '<header class="hero"><p class="clock__time">404</p><h1>Not found · No encontrada · No trobada</h1>'
         '<nav class="links"><a href="/ca/">CA</a><a href="/">ES</a><a href="/en/">EN</a></nav>'
         "</header></main></body></html>\n"
     )
@@ -209,10 +208,10 @@ def render_head(content: Content, root: str) -> str:
         f'<link rel="icon" href="{root}assets/favicon-192.png" type="image/png" sizes="192x192">'
         f'<link rel="apple-touch-icon" href="{root}assets/apple-touch-icon.png">'
         f'<link rel="manifest" href="{root}manifest.webmanifest">'
-        f'<link rel="stylesheet" href="{root}intro.css">'
+        f"<script>{PHASE_SCRIPT}</script>"
+        f'<link rel="preload" href="{root}assets/fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin>'
         f'<link rel="stylesheet" href="{root}styles.css">'
-        f"<script>{INTRO_GUARD}</script>"
-        f'<script src="{root}intro.js" defer></script>'
+        f'<script src="{root}shift.js" defer></script>'
     )
 
 
@@ -226,36 +225,57 @@ def render_language_switcher(current: str, root: str) -> str:
     return f'<nav class="lang" aria-label="Language · Idioma · Llengua">{" · ".join(links)}</nav>'
 
 
+def minutes(time: str) -> int:
+    hours, mins = time.split(":")
+    return int(hours) * 60 + int(mins)
+
+
+def render_dial(content: Content) -> str:
+    """The 24-hour axis. Hidden by CSS without JavaScript, where it could do nothing."""
+    marks = "".join(f'<i style="--at:{minutes(s.time) / 1440:.4f}"></i>' for s in content.shifts)
+    hours = "".join(f'<span style="--at:{h / 24:.2f}">{h:02d}</span>' for h in (0, 6, 12, 18, 24))
+    return (
+        f'<aside class="dial" aria-label="{escape(content.dial_label)}">'
+        '<div class="dial__scale">'
+        f'<div class="dial__marks" aria-hidden="true"><div class="dial__line"></div>{hours}{marks}</div>'
+        f'<input id="time" type="range" min="0" max="1430" step="10" value="310" '
+        f'aria-label="{escape(content.dial_label)}" autocomplete="off"></div>'
+        f'<button type="button" id="now">{escape(content.now_label)}</button></aside>'
+    )
+
+
 def render_hero(content: Content, root: str) -> str:
     avatar = picture(AVATAR, OWNER_NAME, AVATAR_SIZES, root, css_class="avatar", eager=True)
     return (
         '<header class="hero">'
         f"{render_language_switcher(content.lang, root)}"
-        f"{avatar}"
-        f'<p class="kicker">{escape(content.kicker)}</p>'
-        f"<h1>{escape(OWNER_NAME)}</h1>"
+        f'<div class="hero__name">{avatar}<div><h1>{escape(OWNER_NAME)}</h1>'
+        f'<p class="role">{escape(content.kicker)}</p></div></div>'
         f'<p class="lead">{escape(content.lead)}</p>'
-        f'<p class="origin">{escape(content.origin)}</p>'
         '<nav class="links">'
         f'<a href="{GITHUB_URL}">GitHub</a>'
         f'<a href="{LINKEDIN_URL}">LinkedIn</a>'
         f'<a href="{root}cv/{cv_filename(content.lang)}">{escape(content.cv_label)}</a>'
         f'<a href="#experience">{escape(content.experience_label)}</a>'
-        "</nav></header>"
+        "</nav>"
+        f'<div class="clock" data-idle="{escape(content.idle_text)}" data-next="{escape(content.next_label)}">'
+        '<p class="clock__time" id="clock" aria-hidden="true">05:10</p>'
+        '<div class="clock__status"><p id="doing"></p><p id="next"></p>'
+        f'<p class="clock__hint">{escape(content.dial_hint)}</p></div></div></header>'
     )
 
 
 def render_projects(content: Content) -> str:
     items = [
-        f"<li><h3>{escape(p.name)}</h3><p>{escape(p.description)}</p>"
-        f'<span class="tag">{escape(p.tags)}</span></li>'
+        f"<li><h3>{escape(p.name)}</h3><div><p>{escape(p.description)}</p>"
+        f'<p class="tag">{escape(p.tags)}</p></div></li>'
         for p in content.projects
     ]
     thesis = content.thesis
     items.append(
-        f"<li><h3>{escape(thesis.title)}</h3><p>{escape(thesis.description)}</p>"
-        f'<span class="tag"><a href="{THESIS_REPO_URL}">{escape(thesis.code_label)}</a>'
-        f' · <a href="{THESIS_REPORT_URL}">{escape(thesis.report_label)}</a></span></li>'
+        f"<li><h3>{escape(thesis.title)}</h3><div><p>{escape(thesis.description)}</p>"
+        f'<p class="tag"><a href="{THESIS_REPO_URL}">{escape(thesis.code_label)}</a>'
+        f' · <a href="{THESIS_REPORT_URL}">{escape(thesis.report_label)}</a></p></div></li>'
     )
     return (
         f'<section id="projects"><h2>{escape(content.projects_heading)}</h2>'
@@ -264,14 +284,18 @@ def render_projects(content: Content) -> str:
 
 
 def render_home(content: Content) -> str:
-    cards = "".join(
-        f'<article class="card"><b>{escape(c.title)}</b><span>{escape(c.text)}</span></article>'
-        for c in content.home_cards
+    shifts = "".join(
+        f'<li class="shift" data-start="{minutes(s.time)}"><time datetime="{s.time}">{s.time}</time>'
+        f"<div><h3>{escape(s.title)}</h3><p>{escape(s.text)}</p></div></li>"
+        for s in content.shifts
     )
+    always = "".join(f"<li><h4>{escape(c.title)}</h4><p>{escape(c.text)}</p></li>" for c in content.always)
     return (
         f'<section id="home"><h2>{escape(content.home_heading)}</h2>'
         f'<p class="subtitle">{escape(content.home_subtitle)}</p>'
-        f'<div class="cards">{cards}</div></section>'
+        f'<ol class="shifts">{shifts}</ol>'
+        f'<h3 class="always-heading">{escape(content.always_heading)}</h3><ul class="always">{always}</ul>'
+        f'<p class="rule"><b>{escape(content.rule.title)}.</b> {escape(content.rule.text)}</p></section>'
     )
 
 
@@ -279,14 +303,14 @@ def render_football(content: Content, root: str) -> str:
     credit = f"CD Cuenca Mestallistes 1925 · {escape(content.cuenca_credit)}"
     return (
         f'<section id="football"><h2>{escape(content.football_heading)}</h2>'
-        f'<p class="note note--spaced">{escape(content.football_text)}</p>'
+        f'<div class="football-intro"><p class="prose">{escape(content.origin)} {escape(content.football_text)}</p>'
+        f"<figure>{picture(TEAM, content.team_alt, GALLERY_SIZES, root)}"
+        f"<figcaption>{escape(content.team_caption)}</figcaption></figure></div>"
         '<div class="gallery">'
-        f'<figure class="gallery__kick">{picture(CUENCA, content.cuenca_action_alt, GALLERY_SIZES, root)}'
+        f"<figure>{picture(CUENCA, content.cuenca_action_alt, KICK_SIZES, root)}"
         f"<figcaption>{credit}</figcaption></figure>"
         f'<figure class="gallery__tall">{picture(KNEELING, content.cuenca_kneeling_alt, GALLERY_SIZES, root)}'
         f"<figcaption>{credit}</figcaption></figure>"
-        f'<figure class="gallery__team">{picture(TEAM, content.team_alt, GALLERY_SIZES, root)}'
-        f"<figcaption>{escape(content.team_caption)}</figcaption></figure>"
         "</div></section>"
     )
 
@@ -316,11 +340,12 @@ def render_page(lang: str) -> str:
     content = CONTENT[lang]
     root = root_prefix(lang)
     body = (
-        f'<a class="skip" href="#projects">{escape(content.skip_label)}</a>'
+        f'<a class="skip" href="#home">{escape(content.skip_label)}</a>'
+        f"{render_dial(content)}"
         "<main>"
         f"{render_hero(content, root)}"
-        f"{render_projects(content)}"
         f"{render_home(content)}"
+        f"{render_projects(content)}"
         f"{render_football(content, root)}"
         f"{render_cat(content, root)}"
         f"{render_experience(content)}"

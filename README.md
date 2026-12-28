@@ -2,7 +2,7 @@
 
 Personal website of Carles Pérez Revert, published with GitHub Pages at
 <https://cperezrev.dev/>. It is a small static site in three languages
-(Spanish at the root, Catalan in `/ca/`, English in `/en/`) with one small progressive-enhancement script (`intro.js`, the typed-CSS intro on the home pages).
+(Spanish at the root, Catalan in `/ca/`, English in `/en/`) with one small progressive-enhancement script (`shift.js`, the time dial).
 
 ## How it works
 
@@ -15,7 +15,8 @@ src/
   build.py        renders index.html, ca/index.html and en/index.html
   image_specs.py  responsive image widths and aspect ratios (shared data)
   images.py       crops and exports images from originals/ into assets/
-styles.css        hand-written CSS (design tokens, dark mode, no framework)
+styles.css        hand-written CSS (four phases of light, no framework)
+shift.js          the time dial: light of the page and task on duty
 tests/            standard-library tests for the generated pages
 ```
 
@@ -55,11 +56,19 @@ On every push: tests and a check that the generated pages are current, a link ch
 
 ## Design notes
 
+- **Night shift:** the page is a day on the author's always-on home PC. The dial sets the
+  time, the time sets one of four palettes (`data-phase`), and the task scheduled then is
+  highlighted. It opens at the current time in València, or during the night shift for
+  visitors who prefer dark colours. Times in `content.py` mirror the real systemd timers,
+  rounded to 10 minutes. Without JavaScript the schedule is a plain list; with
+  `prefers-reduced-motion` the light changes without fading.
+- **Font:** Figtree (variable, latin subset, 20 KB), self-hosted under the SIL OFL.
 - **Responsive images:** every photo is exported in several widths as WebP with a
   JPEG fallback, served through `<picture>` with `srcset`/`sizes`. Intrinsic
   `width`/`height` are set to prevent layout shifts; only the avatar loads eagerly.
 - **Accessibility:** semantic landmarks, a skip link, alt text on every image,
-  `prefers-reduced-motion` and `prefers-color-scheme` support.
+  `prefers-reduced-motion` and `prefers-color-scheme` support. CI checks the contrast
+  of the four phases.
 - **i18n:** one page per language with `hreflang` alternates and a canonical URL.
 
 ## Conventions

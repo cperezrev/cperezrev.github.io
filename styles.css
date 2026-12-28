@@ -1,29 +1,80 @@
 /* ==========================================================================
-   Personal site styles
-   Layout breakpoints: 34rem (cards, resume, cat) and 44rem (football gallery).
+   Night shift: the page is a day on the home PC.
+   The time dial (shift.js) sets data-phase on <html>, and the phase sets the light.
+   Breakpoints: 48rem (two columns) and 64rem (dial moves from the bottom to the left).
    ========================================================================== */
 
-/* ---- Design tokens ------------------------------------------------------ */
-:root {
-  --bg: #f6f1e7;
-  --ink: #1b1a17;
-  --muted: #6b665b;
-  --line: #ddd5c4;
-  --card: #efe8d8;
-  --accent: #c2410c;
-  --font-serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
-  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  --measure: 46rem;
+@font-face {
+  font-family: Figtree;
+  src: url("assets/fonts/figtree-latin.woff2") format("woff2");
+  font-weight: 300 900;
+  font-display: swap;
 }
 
+/* ---- Light -------------------------------------------------------------- */
+/* Registered as colours so that the whole page can fade between phases. */
+@property --bg {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #ffe9a8;
+}
+
+@property --ink {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #2a1b3d;
+}
+
+@property --muted {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #6a4458;
+}
+
+/* Every pair below passes WCAG AA for body text (lowest: 5.4:1, dusk muted). */
+:root {
+  --bg: #ffe9a8;
+  --ink: #2a1b3d;
+  --muted: #6a4458;
+  --dial: 9rem;
+  --gutter: 1.5rem;
+  color-scheme: light;
+}
+
+:root[data-phase="dawn"] {
+  --bg: #f6b79b;
+  --muted: #5a2f45;
+}
+
+:root[data-phase="dusk"] {
+  --bg: #b79ac8;
+  --muted: #3b2650;
+}
+
+:root[data-phase="night"] {
+  --bg: #2a1b3d;
+  --ink: #fdeedd;
+  --muted: #cdb9da;
+  color-scheme: dark;
+}
+
+/* Without JavaScript there is no dial: follow the system preference. */
 @media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #16150f;
-    --ink: #efe9da;
-    --muted: #9a947f;
-    --line: #2e2c22;
-    --card: #1f1d15;
-    --accent: #f08a4b;
+  :root:not(.js) {
+    --bg: #2a1b3d;
+    --ink: #fdeedd;
+    --muted: #cdb9da;
+    color-scheme: dark;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  .ready {
+    transition: --bg 0.7s, --ink 0.35s, --muted 0.35s;
   }
 }
 
@@ -32,378 +83,589 @@
   box-sizing: border-box;
 }
 
-html {
-  scroll-behavior: smooth;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-
-  * {
-    transition: none !important;
-  }
-}
-
 body {
   margin: 0;
   background: var(--bg);
   color: var(--ink);
-  font: 1.0625rem/1.6 var(--font-serif);
+  font: 1.125rem/1.55 Figtree, system-ui, sans-serif;
 }
 
-main {
-  max-width: var(--measure);
-  margin: 0 auto;
-  padding: 0 1.5rem;
+main,
+footer {
+  max-width: 72rem;
+  padding: 0 var(--gutter);
+}
+
+h1,
+h2,
+h3,
+h4,
+p,
+ol,
+ul,
+dl,
+dd,
+figure {
+  margin: 0;
+  padding: 0;
+}
+
+ol,
+ul {
+  list-style: none;
+}
+
+h1,
+h2,
+h3 {
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+h2 {
+  margin-bottom: 1.5rem;
+  font-size: clamp(2rem, 5vw, 3.25rem);
+  font-weight: 800;
+}
+
+h3 {
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+h4 {
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+section {
+  padding: clamp(3.5rem, 9vw, 7rem) 0 0;
 }
 
 a {
   color: inherit;
-  text-decoration-color: var(--accent);
-  text-underline-offset: 0.2em;
-  text-decoration-thickness: 0.08em;
+  text-decoration-thickness: 0.09em;
+  text-underline-offset: 0.22em;
 }
 
 a:hover {
-  color: var(--accent);
+  text-decoration-thickness: 0.18em;
+}
+
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 4px;
 }
 
 img {
-  max-width: 100%;
-}
-
-picture {
   display: block;
+  width: 100%;
+  height: auto;
 }
 
-section {
-  padding: 2.5rem 0;
-  border-top: 1px solid var(--line);
-}
-
-h2 {
-  margin: 0 0 1.5rem;
-  font: 500 0.8rem var(--font-mono);
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
+figcaption,
+.tag,
+.role {
   color: var(--muted);
+  font-size: 1rem;
 }
 
-h3 {
-  margin: 0 0 0.25rem;
-  font-size: 1.3rem;
-  font-weight: 600;
+figcaption {
+  margin-top: 0.6rem;
 }
 
 /* Accessibility: visible only when focused. */
 .skip {
   position: absolute;
   left: -999px;
+  z-index: 3;
 }
 
 .skip:focus {
   left: 1rem;
   top: 1rem;
-  padding: 0.5rem;
-  background: var(--bg);
+  padding: 0.5rem 0.75rem;
+  background: var(--ink);
+  color: var(--bg);
 }
 
-/* Small monospace text. */
-.kicker,
-.tag,
-.subtitle,
-dt {
-  font-family: var(--font-mono);
-  font-size: 0.8rem;
-  letter-spacing: 0.04em;
+/* ---- Dial --------------------------------------------------------------- */
+/* Horizontal bar at the bottom on small screens, vertical axis from 64rem.
+   --at (0 to 1) places a mark along the axis; the scale is inset by half a thumb
+   so that marks line up with the centre of the thumb. */
+.dial {
+  --thumb: 1.75rem;
+  --on: var(--bg);
+  display: none;
+  position: fixed;
+  z-index: 2;
+  inset: auto 0 0;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.5rem 1rem calc(0.5rem + env(safe-area-inset-bottom));
+  background: var(--ink);
+  color: var(--on);
+}
+
+.js .dial {
+  display: flex;
+}
+
+.js body {
+  padding-bottom: calc(4.5rem + env(safe-area-inset-bottom));
+}
+
+.dial__time {
+  min-width: 3.2rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.dial__scale {
+  position: relative;
+  flex: 1;
+  height: 2.75rem;
+}
+
+.dial__marks {
+  position: absolute;
+  inset: 0 calc(var(--thumb) / 2);
+  pointer-events: none;
+}
+
+.dial__marks span {
+  display: none;
+}
+
+.dial__line {
+  position: absolute;
+  inset: calc(50% - 1px) 0 auto;
+  height: 2px;
+  background: currentColor;
+}
+
+.dial__marks i {
+  position: absolute;
+  top: 0.55rem;
+  left: calc(var(--at) * 100% - 2px);
+  width: 4px;
+  height: 1.65rem;
+  background: currentColor;
+}
+
+.dial input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  background: none;
+  cursor: grab;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.dial input:active {
+  cursor: grabbing;
+}
+
+.dial input::-webkit-slider-runnable-track {
+  background: none;
+}
+
+.dial input::-moz-range-track {
+  background: none;
+}
+
+.dial input::-webkit-slider-thumb {
+  width: var(--thumb);
+  height: var(--thumb);
+  border: 0;
+  border-radius: 50%;
+  background: var(--on);
+  box-shadow: 0 0 0 4px var(--ink);
+  -webkit-appearance: none;
+}
+
+.dial input::-moz-range-thumb {
+  width: var(--thumb);
+  height: var(--thumb);
+  border: 0;
+  border-radius: 50%;
+  background: var(--on);
+  box-shadow: 0 0 0 4px var(--ink);
+}
+
+.dial button {
+  min-height: 2.75rem;
+  padding: 0 0.9rem;
+  border: 2px solid currentColor;
+  border-radius: 2rem;
+  background: none;
+  color: inherit;
+  font: 700 1rem Figtree, system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.dial button[aria-pressed="true"] {
+  background: var(--on);
+  color: var(--ink);
+}
+
+.dial :focus-visible {
+  outline-color: var(--on);
+}
+
+@media (min-width: 64rem) {
+  .js body {
+    padding: 0 0 0 var(--dial);
+  }
+
+  .dial {
+    --on: var(--ink);
+    inset: 0 auto 0 0;
+    flex-direction: column;
+    align-items: stretch;
+    width: var(--dial);
+    padding: 1.5rem 0 1.5rem 1.5rem;
+    background: none;
+  }
+
+  .dial__scale {
+    width: 100%;
+    height: auto;
+  }
+
+  .dial__marks {
+    inset: calc(var(--thumb) / 2) 0;
+  }
+
+  /* One tick per hour. */
+  .dial__line {
+    inset: 0 auto -2px 0.5rem;
+    width: 0.75rem;
+    height: auto;
+    background: repeating-linear-gradient(currentColor 0 2px, transparent 2px calc((100% - 2px) / 24));
+  }
+
+  .dial__marks span {
+    display: block;
+    position: absolute;
+    top: calc(var(--at) * 100%);
+    left: 3.1rem;
+    color: var(--muted);
+    font-size: 1rem;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    transform: translateY(-50%);
+  }
+
+  .dial__marks i {
+    top: calc(var(--at) * 100% - 2px);
+    left: 0.5rem;
+    width: 1.75rem;
+    height: 5px;
+  }
+
+  .dial input {
+    width: 2.75rem;
+    writing-mode: vertical-lr;
+    direction: ltr;
+  }
+
+  .dial input::-webkit-slider-thumb {
+    box-shadow: 0 0 0 4px var(--bg);
+  }
+
+  .dial input::-moz-range-thumb {
+    box-shadow: 0 0 0 4px var(--bg);
+  }
+
+  .dial__time {
+    display: none;
+  }
+
+  .dial button {
+    align-self: flex-start;
+  }
+
+  .dial button[aria-pressed="true"] {
+    color: var(--bg);
+  }
 }
 
 /* ---- Hero --------------------------------------------------------------- */
 .hero {
-  padding: 2rem 0 3rem;
+  position: relative;
+  padding-top: 1.5rem;
 }
 
 .lang {
-  margin: 0 0 3rem;
-  text-align: right;
-  font: 0.8rem var(--font-mono);
-  color: var(--muted);
+  position: absolute;
+  top: 2.25rem;
+  right: 0;
 }
 
 .lang a {
+  display: inline-block;
+  padding: 0.35rem 0.25rem;
   text-decoration: none;
 }
 
 .lang a[aria-current] {
-  color: var(--accent);
-  font-weight: 700;
+  font-weight: 800;
+  text-decoration: underline;
+  text-decoration-thickness: 0.15em;
+}
+
+.hero__name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.5rem;
 }
 
 .avatar {
-  display: block;
-  width: 7.5rem;
-  height: 7.5rem;
-  margin: 0 0 1.5rem;
-  border: 3px solid var(--card);
+  width: 4.5rem;
+  height: 4.5rem;
   border-radius: 50%;
-  box-shadow: 0 0 0 1px var(--line);
   object-fit: cover;
 }
 
-.kicker {
-  margin: 0 0 1rem;
-  color: var(--accent);
-  text-transform: uppercase;
+h1 {
+  font-size: clamp(2.4rem, 6vw, 4.5rem);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1;
 }
 
-h1 {
-  margin: 0 0 1.5rem;
-  font-size: clamp(2.6rem, 9vw, 4.6rem);
-  font-weight: 600;
-  line-height: 1.02;
-  letter-spacing: -0.02em;
+.role {
+  margin-top: 0.4rem;
+  font-size: 1.125rem;
 }
 
 .lead {
-  max-width: 34rem;
-  margin: 0 0 0.75rem;
-  font-size: clamp(1.2rem, 3.2vw, 1.55rem);
-  line-height: 1.4;
-}
-
-.origin {
-  margin: 0 0 2rem;
-  color: var(--muted);
-  font: 0.9rem var(--font-mono);
+  max-width: 44rem;
+  margin: 1.5rem 0 1.25rem;
+  font-size: clamp(1.2rem, 2.2vw, 1.4rem);
+  line-height: 1.45;
+  text-wrap: pretty;
 }
 
 .links {
   display: flex;
   flex-wrap: wrap;
-  gap: 1.5rem;
+  gap: 0.25rem 1.5rem;
+  font-weight: 700;
 }
 
 .links a {
-  font: 0.9rem var(--font-mono);
+  padding: 0.4rem 0;
 }
 
-/* ---- Projects ----------------------------------------------------------- */
-.project-list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
+.clock {
+  display: none;
+  margin-top: clamp(1.25rem, 3vh, 3rem);
 }
 
-.project-list li {
-  padding: 1.1rem 0;
-  border-bottom: 1px solid var(--line);
-}
-
-.project-list li:last-child {
-  border: 0;
-}
-
-.project-list p {
-  margin: 0 0 0.5rem;
-}
-
-.tag {
-  color: var(--muted);
-}
-
-/* ---- Home cards --------------------------------------------------------- */
-.subtitle {
-  margin: -0.75rem 0 1.5rem;
-  color: var(--muted);
-}
-
-.cards {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 0.75rem;
-}
-
-.card {
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-  padding: 1.1rem;
-  border: 1px solid var(--line);
-  border-radius: 0.9rem;
-  background: var(--card);
-  transition: transform 0.2s, border-color 0.2s;
-}
-
-.card:hover {
-  transform: translateY(-2px);
-  border-color: var(--accent);
-}
-
-.card b {
-  font-size: 1.05rem;
-}
-
-.card span {
-  color: var(--muted);
-  font-size: 0.95rem;
-  line-height: 1.45;
-}
-
-/* ---- Football gallery --------------------------------------------------- */
-/* Below 44rem the photos stack. From 44rem the tall photo spans the height of
-   the two wide ones, so the tops, bottoms and captions line up. */
-.gallery {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.75rem;
-}
-
-.gallery figure {
-  margin: 0;
-}
-
-.gallery img {
+.js .clock {
   display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 3 / 2;
-  border-radius: 0.6rem;
-  object-fit: cover;
 }
 
-.gallery figcaption {
-  margin-top: 0.5rem;
-  font: 0.75rem var(--font-mono);
+.clock__time {
+  margin-left: -0.05em;
+  font-size: clamp(7rem, min(31vw, 33vh), 21rem);
+  font-weight: 300;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.06em;
+  line-height: 0.95;
+}
+
+/* Filled in by shift.js: the space is reserved and nothing half-written shows. */
+.js:not(.ready) .clock {
+  visibility: hidden;
+}
+
+.clock__status {
+  min-height: 8.5rem;
+  max-width: 44rem;
+  margin-top: 0.75rem;
+}
+
+#doing {
+  font-size: clamp(1.25rem, 2.6vw, 1.6rem);
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.clock__hint {
   color: var(--muted);
+}
+
+/* ---- Shifts ------------------------------------------------------------- */
+.subtitle,
+.prose {
+  max-width: 40rem;
+  font-size: 1.25rem;
+  text-wrap: pretty;
+}
+
+.shifts {
+  margin: 2rem calc(var(--gutter) * -1) 0;
+}
+
+.shift {
+  display: grid;
+  gap: 0.35rem 2rem;
+  padding: 1.25rem var(--gutter);
+}
+
+.shift time {
+  font-size: clamp(3.25rem, 9vw, 5.5rem);
+  font-weight: 300;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.05em;
+  line-height: 1;
+}
+
+.shift p {
+  max-width: 34rem;
+}
+
+/* The task on duty swaps ink and paper. */
+.shift[aria-current] {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.always-heading {
+  margin: 3rem 0 1.25rem;
+}
+
+.always {
+  display: grid;
+  gap: 1.5rem 2.5rem;
+}
+
+.rule {
+  max-width: 40rem;
+  margin-top: 2.5rem;
+}
+
+/* ---- Projects and experience -------------------------------------------- */
+.project-list,
+.resume {
+  display: grid;
+  gap: 2.25rem;
+}
+
+.project-list p,
+.resume dd {
+  max-width: 38rem;
+}
+
+.project-list .tag {
+  margin-top: 0.35rem;
+}
+
+.project-list li,
+.resume > div {
+  display: grid;
+  gap: 0.5rem 2rem;
+}
+
+.resume dt {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.note {
+  max-width: 40rem;
+  margin-top: 2.25rem;
+  color: var(--muted);
+}
+
+/* ---- Photos ------------------------------------------------------------- */
+.football-intro,
+.gallery,
+.cat {
+  display: grid;
+  gap: 2rem;
+}
+
+.gallery {
+  margin-top: 2rem;
+}
+
+.gallery img,
+.football-intro img {
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
 }
 
 .gallery__tall img {
   aspect-ratio: 2 / 3;
 }
 
-@media (max-width: 43.99rem) {
-  .gallery {
-    grid-template-columns: 1fr;
-  }
-}
-
-@media (min-width: 44rem) {
-  .gallery__kick {
-    grid-column: 1;
-    grid-row: 1;
-  }
-
-  .gallery__team {
-    grid-column: 1;
-    grid-row: 2;
-  }
-
-  .gallery__tall {
-    grid-column: 2;
-    grid-row: 1 / span 2;
-    display: flex;
-    flex-direction: column;
-  }
-
-  /* Reserve two caption lines everywhere so image bottoms stay aligned. */
-  .gallery figcaption {
-    min-height: 3.2em;
-  }
-
-  /* The image fills the remaining height instead of imposing its own. */
-  .gallery__tall picture {
-    position: relative;
-    flex: 1;
-    min-height: 0;
-  }
-
-  .gallery__tall img {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    aspect-ratio: auto;
-    object-position: 50% 45%;
-  }
-}
-
-/* ---- Cat ---------------------------------------------------------------- */
-.cat {
-  margin: 0;
-}
-
-.cat img {
-  display: block;
-  width: 14rem;
-  height: auto;
-  border-radius: 0.6rem;
-}
-
 .cat figcaption {
-  margin-top: 0.6rem;
-  font-size: 1.1rem;
-  font-style: italic;
-}
-
-@media (min-width: 34rem) {
-  .cat {
-    display: flex;
-    align-items: flex-end;
-    gap: 1.25rem;
-  }
-
-  .cat figcaption {
-    margin: 0;
-    padding-bottom: 0.25rem;
-  }
-}
-
-/* ---- Experience --------------------------------------------------------- */
-.resume > div {
-  display: grid;
-  grid-template-columns: 8rem 1fr;
-  gap: 1rem;
-  padding: 0.9rem 0;
-}
-
-dt {
-  padding-top: 0.3rem;
-  color: var(--muted);
-}
-
-dd {
   margin: 0;
+  color: var(--ink);
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+  font-weight: 300;
+  letter-spacing: -0.03em;
 }
 
-.note {
-  margin: 1rem 0 0;
-  color: var(--muted);
-}
-
-.note--spaced {
-  margin: 0 0 1.5rem;
-}
-
-/* ---- Footer ------------------------------------------------------------- */
 footer {
-  max-width: var(--measure);
-  margin: 0 auto;
-  padding: 2.5rem 1.5rem 4rem;
-  border-top: 1px solid var(--line);
+  padding-top: 5rem;
+  padding-bottom: 3rem;
   color: var(--muted);
-  font-size: 0.9rem;
 }
 
-/* ---- Small screens ------------------------------------------------------ */
-@media (max-width: 34rem) {
-  .cards {
-    grid-template-columns: 1fr;
+/* ---- Two columns -------------------------------------------------------- */
+@media (min-width: 48rem) {
+  .shift,
+  .project-list li,
+  .resume > div {
+    grid-template-columns: 15rem 1fr;
+    align-items: baseline;
   }
 
-  .resume > div {
-    grid-template-columns: 1fr;
-    gap: 0;
+  .shift {
+    align-items: center;
+  }
+
+  .avatar {
+    width: 6rem;
+    height: 6rem;
+  }
+
+  .hero {
+    padding-top: 5rem;
+  }
+
+  .always {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .football-intro {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+
+  /* 3:2 next to 2:3 at 2.25 to 1 gives both photos the same height. */
+  .gallery {
+    grid-template-columns: 2.25fr 1fr;
+  }
+
+  .cat {
+    grid-template-columns: 22rem 1fr;
+    align-items: end;
+  }
+}
+
+@media (min-width: 64rem) {
+  :root {
+    --gutter: 2.5rem;
   }
 }

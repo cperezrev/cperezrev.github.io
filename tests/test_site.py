@@ -99,6 +99,34 @@ class GeneratedPageTests(unittest.TestCase):
             self.assertIsNone(re.search(r"\{[a-z_]+\}", html), f"template placeholder in {lang}")
 
 
+class NightShiftTests(unittest.TestCase):
+    def test_shifts_are_ordered_and_reachable_with_the_dial(self) -> None:
+        """The dial moves in 10-minute steps, and the languages must agree on the times."""
+        for lang, content in CONTENT.items():
+            starts = [build.minutes(shift.time) for shift in content.shifts]
+            with self.subTest(lang=lang):
+                self.assertEqual(starts, sorted(set(starts)))
+                self.assertTrue(all(start % 10 == 0 for start in starts))
+                self.assertEqual([s.time for s in content.shifts], [s.time for s in CONTENT["es"].shifts])
+
+    def test_toolbar_colours_match_the_stylesheet(self) -> None:
+        css = (ROOT / "styles.css").read_text(encoding="utf-8")
+        script = (ROOT / "shift.js").read_text(encoding="utf-8")
+        for phase in ("dawn", "dusk", "night"):
+            colour = re.search(rf'data-phase="{phase}"\] {{\s+--bg: (#\w+)', css).group(1)
+            self.assertIn(f'{phase}: "{colour}"', script)
+        self.assertIn(f'day: "{build.THEME_COLORS["light"]}"', script)
+        self.assertIn(f'night: "{build.THEME_COLORS["dark"]}"', script)
+
+    def test_page_loads_nothing_from_other_sites(self) -> None:
+        css = (ROOT / "styles.css").read_text(encoding="utf-8")
+        for relative in re.findall(r'url\("([^"]+)"\)', css):
+            self.assertTrue((ROOT / relative).is_file(), relative)
+        for lang in CONTENT:
+            html = build.render_page(lang)
+            self.assertNotRegex(html, r'<script[^>]+src="https?:|rel="(?:stylesheet|preload)" href="https?:')
+
+
 class SeoFilesTests(unittest.TestCase):
     def test_sitemap_lists_every_language(self) -> None:
         sitemap = (ROOT / "sitemap.xml").read_text(encoding="utf-8")
