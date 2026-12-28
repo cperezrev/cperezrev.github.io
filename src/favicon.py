@@ -15,7 +15,7 @@ from PIL import Image, ImageDraw, ImageFilter
 
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = ROOT / "assets"
-BG, ACCENT = "#f6f1e7", "#c2410c"
+BG, ACCENT = "#2a1b3d", "#ffe9a8"  # night and day in styles.css
 WORK = 1024  # draw large, then downscale for smooth edges
 
 

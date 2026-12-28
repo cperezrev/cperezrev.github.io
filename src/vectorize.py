@@ -15,7 +15,7 @@ import potrace
 from PIL import Image, ImageFilter
 
 ROOT = Path(__file__).resolve().parent.parent
-BG, ACCENT = "#f6f1e7", "#c2410c"
+BG, ACCENT = "#2a1b3d", "#ffe9a8"
 VIEW = 512  # SVG coordinate space
 FILL = 0.84  # figure height as a share of the icon, same as the PNG favicons
 

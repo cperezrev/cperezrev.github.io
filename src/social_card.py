@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Generate the 1200x630 social-sharing card (``assets/og.jpg``) with Pillow.
 
+It shows the home page during the night shift: same font, colours and dial.
+
 Usage: python3 src/social_card.py   (needs originals/avatar.jpg)
 """
 
@@ -11,34 +13,54 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 ROOT = Path(__file__).resolve().parent.parent
-BG, INK, MUTED, ACCENT = "#f6f1e7", "#1b1a17", "#6b665b", "#c2410c"
-SERIF = [
-    "/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf",
-    "/usr/share/fonts/truetype/liberation/LiberationSerif-Bold.ttf",
-]
+FONT = ROOT / "assets" / "fonts" / "figtree-latin.woff2"
+BG, INK, MUTED = "#2a1b3d", "#fdeedd", "#cdb9da"
+SCALE = 2  # draw large, then downscale for smooth edges
+LEFT = 190
+DIAL_TOP, DIAL_BOTTOM = 60, 570
 
 
-def font(size: int) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
-    for path in SERIF:
-        if Path(path).exists():
-            return ImageFont.truetype(path, size)
-    return ImageFont.load_default()
+def font(size: int, weight: int) -> ImageFont.FreeTypeFont:
+    face = ImageFont.truetype(str(FONT), size * SCALE)
+    face.set_variation_by_axes([weight])
+    return face
+
+
+def scaled(*values: float) -> tuple[int, ...]:
+    return tuple(round(value * SCALE) for value in values)
+
+
+def draw_dial(draw: ImageDraw.ImageDraw, minute: int) -> None:
+    """One tick per hour and the handle at ``minute``."""
+    length = DIAL_BOTTOM - DIAL_TOP
+    for hour in range(25):
+        y = DIAL_TOP + length * hour / 24
+        width = 30 if hour % 6 == 0 else 16
+        draw.rectangle(scaled(60, y - 1.5, 60 + width, y + 1.5), fill=INK)
+    y = DIAL_TOP + length * minute / 1440
+    draw.ellipse(scaled(49, y - 26, 101, y + 26), fill=BG)
+    draw.ellipse(scaled(55, y - 20, 95, y + 20), fill=INK)
 
 
 def main() -> None:
-    card = Image.new("RGB", (1200, 630), BG)
+    card = Image.new("RGB", scaled(1200, 630), BG)
     draw = ImageDraw.Draw(card)
-    size = 300
+    draw_dial(draw, 310)
+
+    size = 130 * SCALE
     avatar = ImageOps.fit(Image.open(ROOT / "originals" / "avatar.jpg").convert("RGB"), (size, size))
     mask = Image.new("L", (size, size), 0)
-    ImageDraw.Draw(mask).ellipse((0, 0, size, size), fill=255)
-    card.paste(avatar, (100, 165), mask)
-    draw.text((460, 200), "Carles Pérez Revert", font=font(60), fill=INK)
-    draw.text((460, 290), "Software developer · València", font=font(34), fill=MUTED)
-    draw.text((460, 350), "Angular · Node · automatización", font=font(30), fill=MUTED)
-    draw.rectangle((460, 430, 620, 436), fill=ACCENT)
-    draw.text((460, 460), "cperezrev.dev", font=font(30), fill=ACCENT)
-    card.save(ROOT / "assets" / "og.jpg", quality=88, optimize=True)
+    ImageDraw.Draw(mask).ellipse((0, 0, size - 1, size - 1), fill=255)
+    card.paste(avatar, scaled(LEFT, 60), mask)
+
+    draw.text(scaled(350, 118), "Carles Pérez Revert", font=font(78, 800), fill=INK, anchor="ls")
+    draw.text(scaled(352, 172), "València · software developer", font=font(34, 400), fill=MUTED, anchor="ls")
+    draw.text(scaled(LEFT - 12, 490), "05:10", font=font(350, 300), fill=INK, anchor="ls")
+    draw.text(scaled(LEFT, 566), "cperezrev.dev", font=font(38, 700), fill=INK, anchor="ls")
+
+    card.resize((1200, 630), Image.LANCZOS).save(
+        ROOT / "assets" / "og.jpg", quality=90, optimize=True, progressive=True
+    )
 
 
 if __name__ == "__main__":
