@@ -97,6 +97,16 @@ class GeneratedPageTests(unittest.TestCase):
                 with self.subTest(page=path, href=href):
                     self.assertTrue(target.is_file() or (target / "index.html").is_file())
 
+    def test_own_absolute_urls_reach_a_file(self) -> None:
+        """Canonical, alternate, sharing and sitemap URLs (the link check skips our own domain)."""
+        sources = [html for _, html in build.all_pages().values()] + [build.render_sitemap()]
+        urls = {url for source in sources for url in re.findall(rf'{re.escape(SITE_URL)}[^"<#]*', source)}
+        self.assertGreaterEqual(len(urls), len(build.all_pages()))
+        for url in urls:
+            target = ROOT / url.removeprefix(SITE_URL)
+            with self.subTest(url=url):
+                self.assertTrue(target.is_file() or (target / "index.html").is_file())
+
     def test_html_lang_and_canonical(self) -> None:
         for path, (lang, html) in build.all_pages().items():
             self.assertIn(f'<html lang="{lang}">', html)

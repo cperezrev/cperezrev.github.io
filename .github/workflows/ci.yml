@@ -28,12 +28,14 @@ jobs:
       - uses: lycheeverse/lychee-action@v2
         with:
           # 999/403/429: LinkedIn and some universities reject bots, the pages exist.
+          # Our own URLs are checked by the tests: new pages are not online yet when this runs.
           # RiuNet answers bots with a 404, so it is excluded: check that link by hand.
           args: >-
             --no-progress --root-dir "${{ github.workspace }}"
             --accept 200,403,429,999
             --exclude '^mailto:'
             --exclude '^https://riunet\.upv\.es/'
+            --exclude '^https://cperezrev\.dev/'
             index.html ca/index.html en/index.html 404.html
             'proyectos/**/*.html' 'ca/projectes/**/*.html' 'en/projects/**/*.html'
           fail: true
