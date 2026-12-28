@@ -17,7 +17,7 @@ from typing import Callable
 
 from PIL import Image
 
-from image_specs import AVATAR, CAT, CUENCA, KNEELING, TEAM, ImageSpec
+from image_specs import AVATAR, CAT, CUENCA, KNEELING, SCREENSHOTS, TEAM, ImageSpec
 
 ROOT = Path(__file__).resolve().parent.parent
 ORIGINALS = ROOT / "originals"
@@ -55,6 +55,8 @@ SOURCES: tuple[Source, ...] = (
     # Team photo centred horizontally and vertically on the players.
     Source(TEAM, "team.jpg", lambda im: (0, 962, 1376, 1879)),
     Source(CAT, "cat.jpg", lambda im: scaled_box(im, (230, 330, 1330, 1705), 1500)),
+    # Screenshots are used whole.
+    *(Source(spec, f"{spec.name}.png", lambda im: (0, 0, im.width, im.height)) for spec in SCREENSHOTS),
 )
 
 

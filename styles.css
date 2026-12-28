@@ -212,7 +212,7 @@ figcaption {
   display: flex;
 }
 
-.js body {
+.js body:not(.project) {
   padding-bottom: calc(4.5rem + env(safe-area-inset-bottom));
 }
 
@@ -318,7 +318,7 @@ figcaption {
 }
 
 @media (min-width: 64rem) {
-  .js body {
+  .js body:not(.project) {
     padding: 0 0 0 var(--dial);
   }
 
@@ -475,7 +475,7 @@ h1 {
 
 .clock__time {
   margin-left: -0.05em;
-  font-size: clamp(7rem, min(31vw, 33vh), 21rem);
+  font-size: clamp(7rem, min(31vw, 29vh), 21rem);
   font-weight: 300;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.06em;
@@ -586,6 +586,40 @@ h1 {
   color: var(--muted);
 }
 
+/* What was built at the current job. */
+.job {
+  font-size: clamp(1.6rem, 3.5vw, 2.25rem);
+  font-weight: 700;
+}
+
+.job + .role {
+  margin: 0.35rem 0 1.25rem;
+}
+
+.cases {
+  display: grid;
+  gap: 2.25rem 3rem;
+  margin: 2.5rem 0 3.5rem;
+}
+
+.cases h4 {
+  margin-bottom: 0.35rem;
+  font-size: 1.35rem;
+  letter-spacing: -0.02em;
+}
+
+.cases .tag {
+  margin-top: 0.35rem;
+}
+
+.note + .job {
+  margin: 3.5rem 0 1.5rem;
+}
+
+.skills {
+  gap: 1rem;
+}
+
 /* ---- Photos ------------------------------------------------------------- */
 .football-intro,
 .gallery,
@@ -622,6 +656,82 @@ footer {
   color: var(--muted);
 }
 
+/* ---- Project pages ------------------------------------------------------ */
+.project main,
+.project footer {
+  margin: 0 auto;
+}
+
+.project-head {
+  position: relative;
+  padding: 2rem 0 clamp(2rem, 5vw, 3.5rem);
+}
+
+.project-head h1 {
+  margin-top: clamp(2.5rem, 8vw, 5rem);
+  font-size: clamp(2.6rem, 9vw, 6.5rem);
+}
+
+.back {
+  display: inline-block;
+  padding: 0.35rem 0;
+  font-weight: 700;
+}
+
+.shots {
+  display: grid;
+  gap: 2rem;
+}
+
+.shots + .shots {
+  margin-top: 2rem;
+}
+
+.shots--phone img {
+  max-width: 18.75rem;
+  border-radius: 1.5rem;
+}
+
+.shots-note {
+  margin-top: 1.5rem;
+}
+
+.prose p + p,
+.facts li + li {
+  margin-top: 1rem;
+}
+
+.more {
+  display: grid;
+  gap: 0.5rem;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.chat {
+  display: grid;
+  gap: 1.25rem;
+  max-width: 44rem;
+}
+
+.chat li {
+  max-width: 34rem;
+}
+
+.chat p {
+  margin-top: 0.25rem;
+  font-size: clamp(1.25rem, 2.6vw, 1.6rem);
+  line-height: 1.35;
+}
+
+/* The bot answers in the inverted colours of the task on duty. */
+.chat .bot {
+  justify-self: end;
+  padding: 1.1rem 1.4rem 1.25rem;
+  background: var(--ink);
+  color: var(--bg);
+}
+
 /* ---- Two columns -------------------------------------------------------- */
 @media (min-width: 48rem) {
   .shift,
@@ -642,6 +752,37 @@ footer {
 
   .hero {
     padding-top: 5rem;
+  }
+
+  .split {
+    display: grid;
+    grid-template-columns: 20rem 1fr;
+    gap: 2rem 3rem;
+  }
+
+  .split h2 {
+    font-size: 2.25rem;
+  }
+
+  .shots--tv {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .shots--tv figure:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .shots--phone {
+    grid-template-columns: repeat(3, minmax(0, 18.75rem));
+    justify-content: start;
+  }
+
+  .cases {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .shots--phone:has(figure:nth-child(4)) {
+    grid-template-columns: repeat(2, minmax(0, 18.75rem));
   }
 
   .always {
@@ -668,5 +809,9 @@ footer {
 @media (min-width: 64rem) {
   :root {
     --gutter: 2.5rem;
+  }
+
+  .shots--phone:has(figure:nth-child(4)) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }

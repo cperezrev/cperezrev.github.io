@@ -9,8 +9,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 SITE_URL = "https://cperezrev.dev/"
-# Not published for now (see build.py / cv.py): the contact method is still undecided.
-EMAIL = "carles.perez.revert@gmail.com"
+# Forwarded by Cloudflare Email Routing.
+EMAIL = "hola@cperezrev.dev"
 GITHUB_URL = "https://github.com/cperezrev"
 LINKEDIN_URL = "https://www.linkedin.com/in/cperezrevert"
 THESIS_REPO_URL = "https://github.com/cperezrev/TFG"
@@ -44,6 +44,16 @@ class Thesis:
 class Card:
     title: str
     text: str
+
+
+@dataclass(frozen=True)
+class Case:
+    """Something built at the current job. Clients are never mentioned, not even by sector."""
+
+    name: str
+    text: str
+    tags: str
+    url: str = ""
 
 
 @dataclass(frozen=True)
@@ -101,15 +111,17 @@ class Content:
     cat_alt: str
     experience_heading: str
     jobs: tuple[Job, ...]
+    cases: tuple[Case, ...]
+    skills_heading: str
     education: str
 
 
 ES = Content(
     lang="es",
     title="Carles Pérez Revert · Software developer",
-    description="Software developer en València. Aplicaciones con Angular y Node, y un PC en casa que trabaja solo.",
-    kicker="València · software developer",
-    lead="Desarrollo aplicaciones Angular y Node que siguen funcionando mucho después de entregarlas. Y en casa, si algo se repite más de dos veces, acabo escribiendo un script que lo haga por mí.",
+    description="Desarrollador full-stack en València. Productos SaaS y software a medida con Angular, NestJS y MySQL, de la interfaz al despliegue.",
+    kicker="València · desarrollador full-stack",
+    lead="Desde 2020 construyo y mantengo productos SaaS y software a medida en Display None Studio: Angular, NestJS y MySQL, de la interfaz al despliegue. Y en casa, si algo se repite más de dos veces, acabo escribiendo un script que lo haga por mí.",
     origin="Nacido y criado en Moixent; ahora vivo en València.",
     skip_label="Saltar al contenido",
     contact_label="Correo",
@@ -158,20 +170,27 @@ ES = Content(
     cat_alt="Maulet, mi gato, entre las plantas de la terraza",
     experience_heading="Experiencia",
     jobs=(
-        Job("2020 – hoy", "Display None Studio", "Software developer", "Full-stack en producto propio y en software a medida para clientes. Angular (PWA e Ionic) en el frontend, NestJS y MySQL en el backend, integraciones de API y de pagos, y CI/CD con GitHub Actions."),
+        Job("2020 – hoy", "Display None Studio", "Desarrollador full-stack", "Productos propios y software a medida, con trato directo con los clientes, desde los requisitos hasta que está en producción y después."),
         Job("2019 – 2020", "Epigram Technologies", "Junior developer", "Angular, panel de administración y pantallas móviles, con Scrum."),
         Job("2018 – 2021", "Esport Base Moixent", "Entrenador y directivo", "Fútbol base en Infantil, Cadete y Benjamín."),
         Job("2018", "Cátedra Stadler, UPV", "Prácticas con beca de la universidad", "Estado del arte en validación y verificación de software ferroviario."),
     ),
+    cases=(
+        Case("Producto propio", "Tracktor, un SaaS de control horario y gestión de tareas: registro abierto, vacaciones, calendario y una app que se instala desde el navegador.", "Angular · NestJS · Prisma · MySQL", "https://tracktor.es"),
+        Case("Aplicaciones de gestión", "Paneles web y apps móviles para el trabajo diario de una empresa, con permisos, documentos privados y avisos.", "Angular · Ionic · NestJS"),
+        Case("Integraciones", "Conectar sistemas que no se hicieron para entenderse, con reintentos y alertas cuando el otro lado no responde.", "API REST · MySQL · Cloudflare R2"),
+        Case("Publicar sin miedo", "Cada cambio pasa sus pruebas y llega primero a un entorno de ensayo. Si algo falla en producción, se vuelve a la versión anterior.", "GitHub Actions · Docker · Nginx · Linux"),
+    ),
+    skills_heading="Con qué trabajo",
     education="Grado en Ingeniería Informática, UPV · mención en Ingeniería del Software (2014 – 2020).",
 )
 
 CA = Content(
     lang="ca",
     title="Carles Pérez Revert · Desenvolupador de programari",
-    description="Desenvolupador de programari a València. Aplicacions amb Angular i Node, i un PC a casa que treballa sol.",
-    kicker="València · desenvolupador de programari",
-    lead="Desenvolupe aplicacions Angular i Node que continuen funcionant molt després d'entregar-les. I a casa, si alguna cosa es repeteix més de dues vegades, acabe escrivint un script que ho faça per mi.",
+    description="Desenvolupador full-stack a València. Productes SaaS i programari a mida amb Angular, NestJS i MySQL, de la interfície al desplegament.",
+    kicker="València · desenvolupador full-stack",
+    lead="Des de 2020 construïsc i mantinc productes SaaS i programari a mida en Display None Studio: Angular, NestJS i MySQL, de la interfície al desplegament. I a casa, si alguna cosa es repeteix més de dues vegades, acabe escrivint un script que ho faça per mi.",
     origin="Nascut i criat a Moixent; ara visc a València.",
     skip_label="Saltar al contingut",
     contact_label="Correu",
@@ -220,24 +239,31 @@ CA = Content(
     cat_alt="Maulet, el meu gat, entre les plantes de la terrassa",
     experience_heading="Experiència",
     jobs=(
-        Job("2020 – hui", "Display None Studio", "Desenvolupador de programari", "Full-stack en producte propi i en programari a mida per a clients. Angular (PWA i Ionic) al frontend, NestJS i MySQL al backend, integracions d'API i de pagaments, i CI/CD amb GitHub Actions."),
+        Job("2020 – hui", "Display None Studio", "Desenvolupador full-stack", "Productes propis i programari a mida, amb tracte directe amb els clients, des dels requisits fins que està en producció i després."),
         Job("2019 – 2020", "Epigram Technologies", "Desenvolupador junior", "Angular, panell d'administració i pantalles mòbils, amb Scrum."),
         Job("2018 – 2021", "Esport Base Moixent", "Entrenador i directiu", "Futbol base a Infantil, Cadet i Benjamí."),
         Job("2018", "Càtedra Stadler, UPV", "Pràctiques amb beca de la universitat", "Estat de l'art en validació i verificació de programari ferroviari."),
     ),
+    cases=(
+        Case("Producte propi", "Tracktor, un SaaS de control horari i gestió de tasques: registre obert, vacances, calendari i una app que s'instal·la des del navegador.", "Angular · NestJS · Prisma · MySQL", "https://tracktor.es"),
+        Case("Aplicacions de gestió", "Panells web i apps mòbils per al treball diari d'una empresa, amb permisos, documents privats i avisos.", "Angular · Ionic · NestJS"),
+        Case("Integracions", "Connectar sistemes que no es van fer per a entendre's, amb reintents i alertes quan l'altre costat no respon.", "API REST · MySQL · Cloudflare R2"),
+        Case("Publicar sense por", "Cada canvi passa les seues proves i arriba primer a un entorn d'assaig. Si alguna cosa falla en producció, es torna a la versió anterior.", "GitHub Actions · Docker · Nginx · Linux"),
+    ),
+    skills_heading="Amb què treballe",
     education="Grau en Enginyeria Informàtica, UPV · menció en Enginyeria del Programari (2014 – 2020).",
 )
 
 EN = Content(
     lang="en",
     title="Carles Pérez Revert · Software developer",
-    description="Software developer in Valencia, Spain. Angular and Node apps, and a home PC that works on its own.",
-    kicker="Valencia · software developer",
-    lead="I build Angular and Node apps that keep working long after they're delivered. And at home, if something happens more than twice, I end up writing a script to do it for me.",
+    description="Full-stack developer in Valencia, Spain. SaaS products and custom software with Angular, NestJS and MySQL, from interface to deployment.",
+    kicker="Full-stack developer in Valencia, Spain",
+    lead="Since 2020 I've been building and maintaining SaaS products and custom software at Display None Studio: Angular, NestJS and MySQL, from interface to deployment. And at home, if something happens more than twice, I end up writing a script to do it for me.",
     origin="Born and raised in Moixent; now living in València.",
     skip_label="Skip to content",
     contact_label="Email",
-    cv_label="Résumé",
+    cv_label="Résumé (in Spanish)",
     experience_label="Experience",
     projects_heading="What I've built",
     projects=(
@@ -282,11 +308,18 @@ EN = Content(
     cat_alt="Maulet, my cat, among the plants on the terrace",
     experience_heading="Experience",
     jobs=(
-        Job("2020 – now", "Display None Studio", "Software developer", "Full-stack work on in-house products and custom software for clients. Angular (PWA and Ionic) on the frontend, NestJS and MySQL on the backend, API and payment integrations, and CI/CD with GitHub Actions."),
+        Job("2020 – now", "Display None Studio", "Full-stack developer", "In-house products and custom software, working directly with clients, from requirements to production and beyond."),
         Job("2019 – 2020", "Epigram Technologies", "Junior developer", "Angular, an admin dashboard and mobile screens, working in Scrum."),
         Job("2018 – 2021", "Esport Base Moixent", "Coach and board member", "Youth football: under-14, under-16 and under-10 teams."),
         Job("2018", "Stadler Chair, UPV", "Internship on a university grant", "State of the art in software validation and verification for railways."),
     ),
+    cases=(
+        Case("Our own product", "Tracktor, a time-tracking and task management SaaS: open sign-up, holidays, calendar and an app that installs from the browser.", "Angular · NestJS · Prisma · MySQL", "https://tracktor.es"),
+        Case("Business applications", "Web dashboards and mobile apps for a company's daily work, with permissions, private documents and notifications.", "Angular · Ionic · NestJS"),
+        Case("Integrations", "Connecting systems that were never meant to talk to each other, with retries and alerts when the other side doesn't answer.", "REST APIs · MySQL · Cloudflare R2"),
+        Case("Releasing without fear", "Every change passes its tests and reaches a staging environment first. If something breaks in production, we go back to the previous version.", "GitHub Actions · Docker · Nginx · Linux"),
+    ),
+    skills_heading="What I work with",
     education="BSc Computer Science, UPV · Software Engineering specialisation (2014 – 2020).",
 )
 

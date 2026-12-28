@@ -36,4 +36,20 @@ KNEELING = ImageSpec("kneeling", (300, 450, 700), (2, 3))
 TEAM = ImageSpec("team", (400, 700, 1000), (3, 2))
 CAT = ImageSpec("cat", (300, 450, 700), (4, 5))
 
-ALL_SPECS: tuple[ImageSpec, ...] = (AVATAR, CUENCA, KNEELING, TEAM, CAT)
+# Screenshots of the projects (demos with made-up data).
+TV, PHONE = (16, 9), (195, 422)
+ZAPEO_HOME = ImageSpec("zapeo-home", (480, 960), TV)
+ZAPEO_CHANNELS = ImageSpec("zapeo-channels", (480, 960), TV)
+ZAPEO_OPTIONS = ImageSpec("zapeo-options", (480, 960), TV)
+MANDO_SCREEN = ImageSpec("mando-screen", (300, 600), PHONE)
+MANDO_REMOTE = ImageSpec("mando-remote", (300, 600), PHONE)
+FFCV_TEAM = ImageSpec("ffcv-team", (300, 600), PHONE)
+FFCV_TABLE = ImageSpec("ffcv-table", (300, 600), PHONE)
+FFCV_LINEUP = ImageSpec("ffcv-lineup", (300, 600), PHONE)
+FFCV_PLAYER = ImageSpec("ffcv-player", (300, 600), PHONE)
+SCREENSHOTS = (
+    ZAPEO_HOME, ZAPEO_CHANNELS, ZAPEO_OPTIONS, MANDO_SCREEN, MANDO_REMOTE,
+    FFCV_TEAM, FFCV_TABLE, FFCV_LINEUP, FFCV_PLAYER,
+)
+
+ALL_SPECS: tuple[ImageSpec, ...] = (AVATAR, CUENCA, KNEELING, TEAM, CAT, *SCREENSHOTS)

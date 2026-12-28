@@ -17,6 +17,8 @@ sys.path.insert(0, str(ROOT / "src"))
 
 import build  # noqa: E402  (needs the sys.path entry above)
 from content import CONTENT, LANGUAGE_ORDER, LANGUAGE_PATHS, SITE_URL  # noqa: E402
+from cv_content import CV  # noqa: E402
+from projects import PROJECT_PAGES  # noqa: E402
 
 
 class _PageParser(HTMLParser):
@@ -41,9 +43,9 @@ class _PageParser(HTMLParser):
             self.srcsets.append(attributes["srcset"])
 
 
-def parse(lang: str) -> _PageParser:
+def parse(path: Path) -> _PageParser:
     parser = _PageParser()
-    parser.feed(build.output_path(lang).read_text(encoding="utf-8"))
+    parser.feed(path.read_text(encoding="utf-8"))
     return parser
 
 
@@ -65,31 +67,38 @@ class GeneratedPageTests(unittest.TestCase):
         self.assertEqual(build.check(), 0)
 
     def test_every_image_has_alt_and_dimensions(self) -> None:
-        for lang in CONTENT:
-            for image in parse(lang).images:
-                with self.subTest(lang=lang, src=image.get("src")):
+        for path in build.all_pages():
+            for image in parse(path).images:
+                with self.subTest(page=path, src=image.get("src")):
                     self.assertTrue(image.get("alt"), "missing alt text")
                     self.assertTrue(image.get("width") and image.get("height"))
 
     def test_referenced_images_exist(self) -> None:
-        for lang in CONTENT:
-            page_dir = build.output_path(lang).parent
-            for srcset in parse(lang).srcsets:
+        for path in build.all_pages():
+            for srcset in parse(path).srcsets:
                 for candidate in srcset.split(","):
                     relative = candidate.strip().split(" ")[0]
-                    with self.subTest(lang=lang, file=relative):
-                        self.assertTrue((page_dir / relative).is_file())
+                    with self.subTest(page=path, file=relative):
+                        self.assertTrue((path.parent / relative).is_file())
 
     def test_in_page_links_point_to_existing_ids(self) -> None:
-        for lang in CONTENT:
-            page = parse(lang)
+        for path in build.all_pages():
+            page = parse(path)
             for href in (h for h in page.hrefs if h.startswith("#")):
-                with self.subTest(lang=lang, href=href):
+                with self.subTest(page=path, href=href):
                     self.assertIn(href[1:], page.ids)
 
+    def test_relative_links_reach_a_file(self) -> None:
+        for path in build.all_pages():
+            for href in parse(path).hrefs:
+                if re.match(r"[a-z]+:|#", href):
+                    continue
+                target = (path.parent / href.split("#")[0]).resolve()
+                with self.subTest(page=path, href=href):
+                    self.assertTrue(target.is_file() or (target / "index.html").is_file())
+
     def test_html_lang_and_canonical(self) -> None:
-        for lang in CONTENT:
-            html = build.output_path(lang).read_text(encoding="utf-8")
+        for path, (lang, html) in build.all_pages().items():
             self.assertIn(f'<html lang="{lang}">', html)
             self.assertRegex(html, r'<link rel="canonical" href="https://[^"]+">')
 
@@ -97,6 +106,24 @@ class GeneratedPageTests(unittest.TestCase):
         for lang in CONTENT:
             html = build.output_path(lang).read_text(encoding="utf-8")
             self.assertIsNone(re.search(r"\{[a-z_]+\}", html), f"template placeholder in {lang}")
+
+
+class ProjectPageTests(unittest.TestCase):
+    def test_languages_have_the_same_pages_and_pictures(self) -> None:
+        def outline(lang: str) -> list[tuple[str, list[str], int, int]]:
+            return [
+                (p.slug, [s.image.name for s in p.shots], len(p.facts), len(p.chat)) for p in PROJECT_PAGES[lang]
+            ]
+
+        for lang in CONTENT:
+            self.assertEqual(outline(lang), outline("es"))
+
+    def test_resume_projects_have_a_page(self) -> None:
+        for lang, cv in CV.items():
+            self.assertLessEqual({p.slug for p in cv.projects}, {p.slug for p in PROJECT_PAGES[lang]})
+
+    def test_sitemap_lists_every_page(self) -> None:
+        self.assertEqual(build.render_sitemap().count("<loc>"), len(build.all_pages()))
 
 
 class NightShiftTests(unittest.TestCase):

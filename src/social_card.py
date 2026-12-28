@@ -54,9 +54,11 @@ def main() -> None:
     card.paste(avatar, scaled(LEFT, 60), mask)
 
     draw.text(scaled(350, 118), "Carles Pérez Revert", font=font(78, 800), fill=INK, anchor="ls")
-    draw.text(scaled(352, 172), "València · software developer", font=font(34, 400), fill=MUTED, anchor="ls")
+    draw.text(scaled(352, 172), "Full-stack developer · València", font=font(34, 400), fill=MUTED, anchor="ls")
     draw.text(scaled(LEFT - 12, 490), "05:10", font=font(350, 300), fill=INK, anchor="ls")
     draw.text(scaled(LEFT, 566), "cperezrev.dev", font=font(38, 700), fill=INK, anchor="ls")
+
+    draw.text(scaled(1030, 566), "Angular · NestJS · Python", font=font(34, 400), fill=MUTED, anchor="rs")
 
     card.resize((1200, 630), Image.LANCZOS).save(
         ROOT / "assets" / "og.jpg", quality=90, optimize=True, progressive=True

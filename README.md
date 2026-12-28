@@ -13,6 +13,8 @@ GitHub Pages serves the repository root directly.
 src/
   content.py      all text, per language (typed dataclasses, no markup)
   build.py        renders index.html, ca/index.html and en/index.html
+  projects.py     project pages, per language (their screenshots show made-up data)
+  cv_content.py   résumé text, in Spanish and Valencian (cv.py renders the PDFs)
   image_specs.py  responsive image widths and aspect ratios (shared data)
   images.py       crops and exports images from originals/ into assets/
 styles.css        hand-written CSS (four phases of light, no framework)
