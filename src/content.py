@@ -161,7 +161,7 @@ ES = Content(
         Job("2020 – hoy", "Display None Studio", "Software developer", "Full-stack en producto propio y en software a medida para clientes. Angular (PWA e Ionic) en el frontend, NestJS y MySQL en el backend, integraciones de API y de pagos, y CI/CD con GitHub Actions."),
         Job("2019 – 2020", "Epigram Technologies", "Junior developer", "Angular, panel de administración y pantallas móviles, con Scrum."),
         Job("2018 – 2021", "Esport Base Moixent", "Entrenador y directivo", "Fútbol base en Infantil, Cadete y Benjamín."),
-        Job("2018", "Stadler Rail", "Beca", "Estado del arte en validación y verificación de software ferroviario."),
+        Job("2018", "Cátedra Stadler, UPV", "Prácticas con beca de la universidad", "Estado del arte en validación y verificación de software ferroviario."),
     ),
     education="Grado en Ingeniería Informática, UPV · mención en Ingeniería del Software (2014 – 2020).",
 )
@@ -223,7 +223,7 @@ CA = Content(
         Job("2020 – hui", "Display None Studio", "Desenvolupador de programari", "Full-stack en producte propi i en programari a mida per a clients. Angular (PWA i Ionic) al frontend, NestJS i MySQL al backend, integracions d'API i de pagaments, i CI/CD amb GitHub Actions."),
         Job("2019 – 2020", "Epigram Technologies", "Desenvolupador junior", "Angular, panell d'administració i pantalles mòbils, amb Scrum."),
         Job("2018 – 2021", "Esport Base Moixent", "Entrenador i directiu", "Futbol base a Infantil, Cadet i Benjamí."),
-        Job("2018", "Stadler Rail", "Beca", "Estat de l'art en validació i verificació de programari ferroviari."),
+        Job("2018", "Càtedra Stadler, UPV", "Pràctiques amb beca de la universitat", "Estat de l'art en validació i verificació de programari ferroviari."),
     ),
     education="Grau en Enginyeria Informàtica, UPV · menció en Enginyeria del Programari (2014 – 2020).",
 )
@@ -285,7 +285,7 @@ EN = Content(
         Job("2020 – now", "Display None Studio", "Software developer", "Full-stack work on in-house products and custom software for clients. Angular (PWA and Ionic) on the frontend, NestJS and MySQL on the backend, API and payment integrations, and CI/CD with GitHub Actions."),
         Job("2019 – 2020", "Epigram Technologies", "Junior developer", "Angular, an admin dashboard and mobile screens, working in Scrum."),
         Job("2018 – 2021", "Esport Base Moixent", "Coach and board member", "Youth football: under-14, under-16 and under-10 teams."),
-        Job("2018", "Stadler Rail", "Research grant", "State of the art in software validation and verification for railways."),
+        Job("2018", "Stadler Chair, UPV", "Internship on a university grant", "State of the art in software validation and verification for railways."),
     ),
     education="BSc Computer Science, UPV · Software Engineering specialisation (2014 – 2020).",
 )
