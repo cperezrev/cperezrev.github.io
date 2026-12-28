@@ -58,6 +58,11 @@ PHASE_SCRIPT = (
 )
 
 
+def external_link(url: str, text: str) -> str:
+    """A link to another site: it opens in a new tab."""
+    return f'<a href="{url}" target="_blank" rel="noopener">{escape(text)}</a>'
+
+
 def picture(
     spec: ImageSpec,
     alt: str,
@@ -280,8 +285,8 @@ def render_hero(content: Content, root: str) -> str:
         f'<p class="lead">{escape(content.lead)}</p>'
         '<nav class="links">'
         f'<a href="mailto:{EMAIL}">{escape(content.contact_label)}</a>'
-        f'<a href="{GITHUB_URL}">GitHub</a>'
-        f'<a href="{LINKEDIN_URL}">LinkedIn</a>'
+        f"{external_link(GITHUB_URL, 'GitHub')}"
+        f"{external_link(LINKEDIN_URL, 'LinkedIn')}"
         f'<a href="{root}cv/{cv_filename(content.lang)}">{escape(content.cv_label)}</a>'
         f'<a href="#experience">{escape(content.experience_label)}</a>'
         "</nav>"
@@ -304,8 +309,8 @@ def render_projects(content: Content) -> str:
     thesis = content.thesis
     items.append(
         f"<li><h3>{escape(thesis.title)}</h3><div><p>{escape(thesis.description)}</p>"
-        f'<p class="tag"><a href="{THESIS_REPO_URL}">{escape(thesis.code_label)}</a>'
-        f' · <a href="{THESIS_REPORT_URL}">{escape(thesis.report_label)}</a></p></div></li>'
+        f'<p class="tag">{external_link(THESIS_REPO_URL, thesis.code_label)}'
+        f" · {external_link(THESIS_REPORT_URL, thesis.report_label)}</p></div></li>"
     )
     return (
         f'<section id="projects"><h2>{escape(content.projects_heading)}</h2>'
@@ -358,7 +363,7 @@ def render_experience(content: Content) -> str:
     current, *earlier = content.jobs
 
     def case_name(name: str, url: str) -> str:
-        return f'<a href="{url}">{escape(name)}</a>' if url else escape(name)
+        return external_link(url, name) if url else escape(name)
 
     cases = "".join(
         f"<li><h4>{case_name(c.name, c.url)}</h4><p>{escape(c.text)}</p>"

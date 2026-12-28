@@ -107,6 +107,12 @@ class GeneratedPageTests(unittest.TestCase):
             with self.subTest(url=url):
                 self.assertTrue(target.is_file() or (target / "index.html").is_file())
 
+    def test_only_external_links_open_a_new_tab(self) -> None:
+        for path, (_, html) in build.all_pages().items():
+            for tag in re.findall(r"<a [^>]+>", html):
+                with self.subTest(page=path, tag=tag):
+                    self.assertEqual('href="http' in tag, 'target="_blank" rel="noopener"' in tag)
+
     def test_html_lang_and_canonical(self) -> None:
         for path, (lang, html) in build.all_pages().items():
             self.assertIn(f'<html lang="{lang}">', html)
